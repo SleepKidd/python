@@ -1,150 +1,26 @@
 import React, { useState, useEffect } from "react";
 import { Monitor, Router, Server, Network } from "lucide-react";
 import { state } from "./store";
+import {
+  makeDevice as dev,
+  initialNodes as start,
+  initialEdges as wires,
+  attached,
+  toggleCable,
+  routeDetails,
+  route,
+  offerDhcp,
+  applyDhcp,
+  protocolEvents,
+  dhcpEvents,
+} from "./networkModel.js";
+export { route };
 const icons = {
   ПК: Monitor,
   Шлюз: Router,
   Коммутатор: Network,
   Сервер: Server,
 };
-const dev = (type, ip = "", gw = "192.168.1.1") => ({
-  type,
-  ip,
-  mask: 24,
-  gw,
-  second: "10.0.0.1",
-  prefix: 24,
-});
-const start = [
-  dev("ПК", "192.168.1.2"),
-  dev("Коммутатор"),
-  dev("Шлюз", "192.168.1.1"),
-  dev("Сервер", "10.0.0.2", "10.0.0.1"),
-  dev("ПК", "192.168.1.3"),
-];
-const wires = [
-  [0, 1],
-  [1, 2],
-  [2, 3],
-  [1, 4],
-];
-const valid = (s) =>
-  s.split(".").length === 4 &&
-  s.split(".").every((x) => /^(0|[1-9]\d{0,2})$/.test(x) && +x < 256);
-function same(a, b, m) {
-  return (
-    valid(a) &&
-    valid(b) &&
-    +m >= 0 &&
-    +m <= 32 &&
-    Number.isInteger(+m) &&
-    m !== "" &&
-    (!+m ||
-      [a, b]
-        .map((x) => x.split(".").reduce((n, t) => n * 256 + +t, 0) >>> (32 - m))
-        .reduce((x, y) => x === y))
-  );
-}
-function path(edges, nodes, from, to) {
-  const queue = [[from]],
-    seen = new Set();
-  while (queue.length) {
-    const p = queue.shift(),
-      u = p.at(-1);
-    if (u === to) return p;
-    if (seen.has(u)) continue;
-    seen.add(u);
-    if (u !== from && nodes[u].type !== "Коммутатор") continue;
-    for (const edge of edges)
-      if (edge.includes(u)) queue.push([...p, edge.find((x) => x !== u)]);
-  }
-}
-export function route(nodes, edges, a, b) {
-  const s = nodes[a],
-    t = nodes[b];
-  if (
-    a === b ||
-    [s, t].some(
-      (x) =>
-        x.type === "Коммутатор" || !valid(x.ip) || !same(x.ip, x.ip, x.mask),
-    )
-  )
-    throw Error("Выбери два разных узла с IPv4 и префиксом 0–32.");
-  if ([s, t].some((x) => nodes.filter((y) => y.ip === x.ip).length > 1))
-    throw Error("Конфликт IP-адресов");
-  if (same(s.ip, t.ip, s.mask) && same(t.ip, s.ip, t.mask)) {
-    let p = path(edges, nodes, a, b);
-    if (p) return p;
-    throw Error("Нет канала в локальной сети. Проверь кабели.");
-  }
-  for (const [i, r] of nodes.entries()) {
-    if (r.type !== "Шлюз") continue;
-    for (const [[x, m], [y, n]] of [
-      [
-        [r.ip, r.mask],
-        [r.second, r.prefix],
-      ],
-      [
-        [r.second, r.prefix],
-        [r.ip, r.mask],
-      ],
-    ]) {
-      if (
-        s.gw === x &&
-        t.gw === y &&
-        same(s.ip, x, s.mask) &&
-        same(t.ip, y, t.mask) &&
-        same(x, s.ip, m) &&
-        same(y, t.ip, n)
-      ) {
-        const p = path(edges, nodes, a, i),
-          q = path(edges, nodes, i, b);
-        if (p && q) return p.concat(q.slice(1));
-      }
-    }
-  }
-  throw Error(
-    "Нет маршрута туда и обратно. Проверь оба шлюза, префиксы и кабели.",
-  );
-}
-const scripts = {
-  ping: [
-    "ARP · Узнаём MAC ближайшего узла по IPv4.",
-    "ARP · Получен адрес канального уровня.",
-    "ICMP · Echo Request отправлен получателю.",
-    "ICMP · Echo Reply вернулся. Связь есть.",
-  ],
-  arp: [
-    "ARP Request · Кто владеет нужным адресом в этом сегменте?",
-    "ARP Reply · Узел сообщает свой MAC. Запись попадает в кэш.",
-  ],
-  dns: [
-    "DNS · Запрос A-записи для study.test.",
-    "DNS · Учебный сервер возвращает IPv4.",
-  ],
-  tcp: [
-    "SYN · Клиент предлагает соединение.",
-    "SYN + ACK · Сервер подтверждает и предлагает свой номер.",
-    "ACK · Клиент подтверждает. TCP-соединение установлено.",
-  ],
-  dhcp: [
-    "Discover · Клиент ищет DHCP по широковещательному каналу.",
-    "Offer · Шлюз предлагает свободный адрес.",
-    "Request · Клиент запрашивает предложенный адрес.",
-    "ACK · Шлюз подтверждает аренду.",
-  ],
-  web: [],
-  udp: [
-    "UDP · Одна датаграмма без установления соединения. Доставка не подтверждается.",
-  ],
-};
-scripts.web = [
-  ...scripts.dns,
-  ...scripts.tcp,
-  "TLS · Сервер предъявляет сертификат, стороны согласуют ключи.",
-  "HTTPS · Запрос GET / внутри защищённого соединения.",
-  "HTTP 200 · Браузер получил страницу.",
-];
 const titles = {
   ping: "Проверить связь",
   arp: "ARP",
@@ -159,19 +35,26 @@ export default function Net() {
     [edges, E] = useState(wires),
     [a, A] = useState(0),
     [b, B] = useState(3),
+    [ap, AP] = useState(0),
+    [bp, BP] = useState(0),
     [cmd, C] = useState("ping 10.0.0.2"),
     [log, L] = useState("Выбери действие или введи help."),
     [events, F] = useState([]),
     [i, I] = useState(0),
     [auto, U] = useState(false);
   const cur = events[i],
-    s = nodes[a];
+    s = nodes[a],
+    t = nodes[b];
   useEffect(() => {
-    if (auto && i < events.length - 1) {
-      let t = setTimeout(() => I(i + 1), 1700);
-      return () => clearTimeout(t);
-    }
-    U(false);
+    if (cur?.lease) N((current) => applyDhcp(current, cur.lease));
+  }, [cur]);
+  useEffect(() => {
+    if (!auto) return;
+    const timer = setTimeout(() => {
+      if (i < events.length - 1) I(i + 1);
+      else U(false);
+    }, 1700);
+    return () => clearTimeout(timer);
   }, [i, auto, events]);
   function clear() {
     F([]);
@@ -183,81 +66,118 @@ export default function Net() {
     clear();
     N(nodes.map((x, j) => (j === a ? { ...x, [k]: v } : x)));
   }
-  function send(mode, target = b) {
+  function send(mode, target = b, targetPort = bp) {
     clear();
     try {
-      let p, addr;
+      let steps;
       if (mode === "dhcp") {
-        const r = nodes.findIndex(
-          (v, j) => v.type === "Шлюз" && path(edges, nodes, a, j),
+        const offer = offerDhcp(nodes, edges, a);
+        steps = dhcpEvents(offer);
+        L("Кандидат DHCP: " + offer.ip + ". Настройки применятся на шаге ACK.");
+      } else {
+        const detail = routeDetails(nodes, edges, a, target, {
+          sourcePort: ap,
+          targetPort,
+          reply: mode !== "udp" && mode !== "arp",
+          nextHopOnly: mode === "arp",
+        });
+        steps = protocolEvents(mode, detail);
+        L(
+          mode === "arp"
+            ? "ARP ближайшего узла → " + detail.forward.nextIp
+            : mode.toUpperCase() + " → " + detail.destinationIp,
         );
-        if (s.type !== "ПК" || r < 0)
-          throw Error("Нужны ПК и подключённый шлюз.");
-        const g = nodes[r];
-        addr = Array.from(
-          { length: 253 },
-          (_, j) => g.ip.split(".").slice(0, 3).join(".") + "." + (j + 2),
-        ).find((x) => !nodes.some((n) => n.ip === x));
-        if (!addr || +g.mask !== 24 || !valid(g.ip) || !g.ip.endsWith(".1"))
-          throw Error(
-            "Для учебного DHCP нужен шлюз .1/24 со свободными адресами.",
-          );
-        p = path(edges, nodes, a, r);
-        N(
-          nodes.map((v, j) =>
-            j === a ? { ...v, ip: addr, mask: 24, gw: g.ip } : v,
-          ),
-        );
-      } else p = route(nodes, edges, a, target);
-      let local = p.slice(
-        0,
-        p.findIndex((x, j) => j > 0 && nodes[x].type === "Шлюз") + 1,
-      );
-      const steps = scripts[mode].map((text, j) => {
-        const way = text.startsWith("ARP") && local.length ? local : p;
-        return { text, way: j % 2 ? [...way].reverse() : way };
-      });
+      }
       F(steps);
       U(
         state.motion && !matchMedia("(prefers-reduced-motion: reduce)").matches,
       );
-      L(mode === "dhcp" ? "Выдан " + addr : mode + " → " + nodes[target].ip);
     } catch (e) {
       L(e.message);
     }
   }
+  function pickSource(j) {
+    clear();
+    A(j);
+    AP(0);
+  }
+  function pickTarget(j) {
+    clear();
+    B(j);
+    BP(0);
+  }
   function command(e) {
     e.preventDefault();
-    const [m, x] = cmd.trim().toLowerCase().split(/\s+/);
-    if (m === "ipconfig")
-      L(s.type + " " + s.ip + "/" + s.mask + " · шлюз " + s.gw);
-    else if (m === "help")
+    const [m, x, ...rest] = cmd.trim().toLowerCase().split(/\s+/);
+    if (rest.length) {
+      L("Укажи команду и не более одного аргумента. Введи help.");
+      return;
+    }
+    if (m === "ipconfig" && !x) {
+      if (s.type === "Коммутатор")
+        L("Коммутатор · управление IP не моделируется.");
+      else if (s.type === "Шлюз")
+        L(
+          `Интерфейс 1: ${s.ip}/${s.mask} · Интерфейс 2: ${s.second}/${s.prefix}`,
+        );
+      else
+        L(
+          s.type +
+            " " +
+            (s.ip || "адрес не назначен") +
+            "/" +
+            s.mask +
+            " · шлюз " +
+            s.gw,
+        );
+    } else if (m === "help" && !x)
       L(
-        "ipconfig, ping <IP>, arp, tcp, udp, dns, web, dhcp. Без адреса используется выбранная цель.",
+        "ipconfig, ping <IP>, arp [IP], tcp [IP], udp [IP], dns [study.test|IP], web [study.test|IP], dhcp. Без адреса используется выбранная цель.",
       );
-    else if (Object.hasOwn(scripts, m)) {
-      const j = x ? nodes.findIndex((n) => n.ip === x) : b;
-      if (j < 0) L("Такого устройства на схеме нет.");
-      else {
-        B(j);
-        send(m, j);
+    else if (Object.hasOwn(titles, m)) {
+      if (m === "dhcp") {
+        if (x) L("Команда dhcp не принимает аргументов.");
+        else send(m);
+        return;
       }
-    } else L("Неизвестная команда. Введи help.");
+      let j = b,
+        port = bp;
+      if (x && !(["dns", "web"].includes(m) && x === "study.test")) {
+        const matches = nodes.flatMap((n, k) => [
+          ...(n.type !== "Коммутатор" && n.ip === x ? [{ k, port: 0 }] : []),
+          ...(n.type === "Шлюз" && n.second === x ? [{ k, port: 1 }] : []),
+        ]);
+        if (matches.length !== 1) {
+          L(
+            matches.length
+              ? "Этот IP назначен нескольким интерфейсам: выбери цель в списке."
+              : "Такого интерфейса на схеме нет.",
+          );
+          return;
+        }
+        ({ k: j, port } = matches[0]);
+      }
+      B(j);
+      BP(port);
+      send(m, j, port);
+    } else L("Неизвестная команда или аргумент. Введи help.");
   }
   const options = nodes.map((x, j) => (
     <option key={j} value={j}>
       {x.type} {j + 1} · {x.ip}
     </option>
   ));
-  const joined = edges.some((e) => e.includes(a) && e.includes(b));
+  const joined = attached(edges, a, b, ap, bp);
   const pos = (j) => [85 + 177 * (j % 4), 65 + 130 * Math.floor(j / 4)];
   const points = (arr) => arr.map((x) => pos(x).join(",")).join(" ");
   return (
     <>
       <p>
-        Учебная модель IPv4. Реальных запросов нет. Поддерживаются локальные
-        сегменты и один переход через шлюз. Цель может играть роль DNS и
-        веб-сервера.
+        Учебная модель IPv4; реальные запросы не выполняются. Коммутатор
+        объединяет устройства в локальный сегмент, а шлюз имеет два независимых
+        интерфейса. Модель поддерживает локальные сети и один переход через
+        шлюз. DNS и веб используют выбранную цель как условный учебный сервер;
+        это демонстрация протоколов, а не работа с настоящим сайтом.
       </p>
       <div className="row">
         {Object.keys(icons).map((k) => (
@@ -267,6 +187,7 @@ export default function Net() {
             onClick={() => {
               clear();
               A(nodes.length);
+              AP(0);
               N([...nodes, dev(k)]);
             }}
           >
@@ -277,7 +198,9 @@ export default function Net() {
           onClick={() => {
             clear();
             A(0);
+            AP(0);
             B(3);
+            BP(0);
             N(start);
             E(wires);
           }}
@@ -293,7 +216,7 @@ export default function Net() {
           {edges.map((e, j) => (
             <polyline
               key={j}
-              points={points(e)}
+              points={points(e.slice(0, 2))}
               fill="none"
               stroke="var(--dim)"
               strokeWidth="2"
@@ -307,7 +230,7 @@ export default function Net() {
               strokeWidth="4"
             />
           )}
-          {nodes.map(({ ip, type, mask }, j) => {
+          {nodes.map(({ ip, type, mask, second, prefix }, j) => {
             let Icon = icons[type];
             return (
               <g
@@ -317,9 +240,15 @@ export default function Net() {
                   cursor: "pointer",
                   color: j === a ? "var(--accent)" : "var(--txt)",
                 }}
-                onClick={() => {
-                  clear();
-                  A(j);
+                role="button"
+                tabIndex={0}
+                aria-label={"Выбрать " + type + " " + (j + 1)}
+                onClick={() => pickSource(j)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    pickSource(j);
+                  }
                 }}
               >
                 <rect
@@ -346,58 +275,105 @@ export default function Net() {
                   fill="var(--dim)"
                   fontSize="13"
                 >
-                  {ip && ip + "/" + mask}
+                  {ip && (type === "Шлюз" ? "1: " : "") + ip + "/" + mask}
                 </text>
+                {type === "Шлюз" && (
+                  <text
+                    textAnchor="middle"
+                    y="43"
+                    fill="var(--dim)"
+                    fontSize="12"
+                  >
+                    {"2: " + second + "/" + prefix}
+                  </text>
+                )}
               </g>
             );
           })}
-          {cur && auto && (
-            <circle key={i} r="8" fill="#63ffcd">
-              <animateMotion
-                dur="1.6s"
-                fill="freeze"
-                path={"M" + cur.way.map((x) => pos(x).join(" ")).join(" L")}
-              />
-            </circle>
-          )}
+          {cur &&
+            auto &&
+            state.motion &&
+            !matchMedia("(prefers-reduced-motion: reduce)").matches && (
+              <circle key={i} r="8" fill="#63ffcd">
+                <animateMotion
+                  dur="1.6s"
+                  fill="freeze"
+                  path={"M" + cur.way.map((x) => pos(x).join(" ")).join(" L")}
+                />
+              </circle>
+            )}
         </svg>
         <div className="row">
           От
           <select
             aria-label="Источник"
             value={a}
-            onChange={(e) => {
-              clear();
-              A(+e.target.value);
-            }}
+            onChange={(e) => pickSource(+e.target.value)}
           >
             {options}
           </select>
+          {s.type === "Шлюз" && (
+            <select
+              aria-label="Интерфейс источника"
+              value={ap}
+              onChange={(e) => {
+                clear();
+                AP(+e.target.value);
+              }}
+            >
+              <option value={0}>Интерфейс 1</option>
+              <option value={1}>Интерфейс 2</option>
+            </select>
+          )}
           К
           <select
             aria-label="Цель"
             value={b}
-            onChange={(e) => {
-              clear();
-              B(+e.target.value);
-            }}
+            onChange={(e) => pickTarget(+e.target.value)}
           >
             {options}
           </select>
+          {t.type === "Шлюз" && (
+            <select
+              aria-label="Интерфейс цели"
+              value={bp}
+              onChange={(e) => {
+                clear();
+                BP(+e.target.value);
+              }}
+            >
+              <option value={0}>Интерфейс 1</option>
+              <option value={1}>Интерфейс 2</option>
+            </select>
+          )}
           <button
             disabled={a === b}
             onClick={() => {
               clear();
-              E(
-                joined
-                  ? edges.filter((e) => !(e.includes(a) && e.includes(b)))
-                  : [...edges, [a, b]],
-              );
+              try {
+                E(toggleCable(nodes, edges, a, b, ap, bp));
+              } catch (e) {
+                L(e.message);
+              }
             }}
           >
             {joined ? "Разъединить" : "Соединить"}
           </button>
         </div>
+        <details>
+          <summary>Кабели и интерфейсы ({edges.length})</summary>
+          <ul>
+            {edges.map(([x, y, xp = 0, yp = 0], j) => (
+              <li key={j}>
+                {nodes[x].type} {x + 1}
+                {nodes[x].type === "Шлюз"
+                  ? ` (интерфейс ${xp + 1})`
+                  : ""} ↔ {nodes[y].type} {y + 1}
+                {nodes[y].type === "Шлюз" ? ` (интерфейс ${yp + 1})` : ""}
+              </li>
+            ))}
+          </ul>
+        </details>
         {s.type !== "Коммутатор" && (
           <div className="row">
             {[
@@ -414,6 +390,7 @@ export default function Net() {
                 {t}{" "}
                 <input
                   size={k === "mask" || k === "prefix" ? 3 : 14}
+                  aria-label={t}
                   value={s[k]}
                   onChange={(e) => patch(k, e.target.value)}
                 />
@@ -423,7 +400,7 @@ export default function Net() {
         )}
       </div>
       <div className="row">
-        {Object.keys(scripts).map((k) => (
+        {Object.keys(titles).map((k) => (
           <button key={k} onClick={() => send(k)}>
             {titles[k]}
           </button>
@@ -451,7 +428,10 @@ export default function Net() {
           >
             Сначала
           </button>
-          <button onClick={() => U(!auto)} disabled={i === events.length - 1}>
+          <button
+            onClick={() => U(!auto)}
+            disabled={!auto && i === events.length - 1}
+          >
             {auto ? "Пауза" : "Авто"}
           </button>
           <button
@@ -469,6 +449,7 @@ export default function Net() {
       <form className="row" onSubmit={command}>
         <input
           className="grow"
+          aria-label="Виртуальная команда"
           value={cmd}
           onChange={(e) => C(e.target.value)}
         />

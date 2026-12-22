@@ -1,65 +1,55 @@
 import { useSyncExternalStore } from "react";
 import modules from "./catalog.json";
-export { modules };
+import {
+  fresh,
+  validate,
+  readProgress,
+  STORAGE_KEY,
+  RECOVERY_KEY,
+  isMastered,
+  mistakePatch,
+} from "./progress.js";
+export { modules, isMastered };
 export const lessons = modules.flatMap((m) => m.items),
   find = (id) => lessons.find((x) => x.id === id),
   course = (c) => lessons.filter((l) => l.c === c);
-const key = "kontur-v1",
-  blank = {
-    version: 1,
-    theme: "dark",
-    font: 16,
-    motion: true,
-    done: {},
-    solved: {},
-    stars: {},
-    code: {},
-    errors: {},
-    exams: {},
-    history: [],
-    checks: {},
-    last: "",
-    spots: {},
-  };
-export let state = {
-  ...blank,
-  ...JSON.parse(localStorage.getItem(key) || "{}"),
-};
+let initial = readProgress(localStorage);
+export let state = initial.data;
+export let storageWarning = initial.warning;
 const subs = new Set(),
   listen = (f) => {
     subs.add(f);
     return () => subs.delete(f);
   };
 export const useData = () => useSyncExternalStore(listen, () => state);
+const notify = () => subs.forEach((f) => f());
 export function save(p) {
   state = { ...state, ...p };
   try {
-    localStorage.setItem(key, JSON.stringify(state));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    alert("Хранилище заполнено. Экспортируй прогресс.");
+    storageWarning =
+      "Не удалось записать прогресс. Экспортируй данные из настроек, чтобы не потерять изменения.";
   }
-  subs.forEach((f) => f());
+  notify();
 }
 export const set = (k, id, v) => save({ [k]: { ...state[k], [id]: v } });
-export function restore(p = blank) {
-  if (
-    p.version !== 1 ||
-    !Array.isArray(p.history) ||
-    !["dark", "light", "auto"].includes(p.theme) ||
-    !Number.isFinite(p.font)
-  )
-    throw Error();
-  for (let k of Object.keys(blank)) {
-    if (typeof p[k] !== typeof blank[k] || p[k] === null) throw Error();
-    if (
-      typeof p[k] === "object" &&
-      Object.values(p[k]).some(
-        (x) => !["boolean", "number", "string"].includes(typeof x),
-      )
-    )
-      throw Error();
+export const recordMistake = (lesson, kind, item, prompt) =>
+  save(mistakePatch(state, lesson, kind, item, prompt));
+export function restore(p = fresh()) {
+  const next = validate(p);
+  // A failed import must not replace the current in-memory or persisted progress.
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  state = next;
+  storageWarning = "";
+  notify();
+}
+export function recoveryCopy() {
+  try {
+    return localStorage.getItem(RECOVERY_KEY);
+  } catch {
+    return null;
   }
-  save(Object.fromEntries(Object.keys(blank).map((k) => [k, p[k]])));
 }
 const cache = new Map();
 export function load(id) {
@@ -67,7 +57,10 @@ export function load(id) {
     cache.set(
       id,
       fetch(import.meta.env.BASE_URL + "data/" + id + ".json")
-        .then((r) => r.json())
+        .then((r) => {
+          if (!r.ok) throw Error("HTTP " + r.status);
+          return r.json();
+        })
         .catch((e) => {
           cache.delete(id);
           throw e;

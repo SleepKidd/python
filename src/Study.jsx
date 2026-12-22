@@ -21,10 +21,14 @@ import {
   set,
   go,
   load,
+  isMastered,
+  recordMistake,
+  storageWarning,
+  recoveryCopy,
 } from "./store";
 import { List, names, link } from "./main";
 const Editor = lazy(() => import("./Editor"));
-const mistake = (id) => set("errors", id, (state.errors[id] || 0) + 1);
+
 function Quiz({ questions, id, exam = false }) {
   const [answers, A] = useState([]),
     [end, E] = useState(false);
@@ -36,7 +40,20 @@ function Quiz({ questions, id, exam = false }) {
     let a = [...answers];
     a[i] = k;
     A(a);
-    if (!exam && k !== 1) mistake(id);
+    if (!exam) {
+      if (k !== 1) recordMistake(id, "quiz", i, questions[i][0]);
+      if (a.filter(Boolean).length === questions.length)
+        set(
+          "quiz",
+          id,
+          Math.max(
+            state.quiz[id] || 0,
+            Math.round(
+              (a.filter((x) => x === 1).length * 100) / questions.length,
+            ),
+          ),
+        );
+    }
   }
   return (
     <section>
@@ -80,7 +97,8 @@ function Quiz({ questions, id, exam = false }) {
             E(true);
             set("exams", id, Math.round((score * 100) / questions.length));
             answers.forEach((v, i) => {
-              if (v !== 1) mistake(questions[i][5]);
+              if (v !== 1)
+                recordMistake(questions[i][5], "exam", i, questions[i][0]);
             });
           }}
         >
@@ -108,13 +126,15 @@ function Task({ l, data, index }) {
     [desc, solution, inputs, hints, outputs] = task;
   const [n, N] = useState(0),
     [answer, F] = useState(state.code[id] || ""),
-    [msg, M] = useState("");
-  function result(ok) {
+    [msg, M] = useState(""),
+    [verdict, V] = useState(null);
+  function result(ok, detail) {
+    V(ok ? null : (detail ?? null));
     if (ok) {
       set("solved", id, true);
       M("✓ Задание выполнено");
     } else {
-      mistake(l.id);
+      recordMistake(l.id, "task", index, desc);
       M(
         l.c === "p"
           ? "Проверь вывод и типы данных."
@@ -126,7 +146,18 @@ function Task({ l, data, index }) {
   return (
     <div className="card" id={"task" + index}>
       <h3>
-        {index ? "Задача " + (index + 1) : "Разминка"}{" "}
+        {data[9].length === 6
+          ? [
+              "Начальный",
+              "Лёгкий",
+              "Средний",
+              "Сложный",
+              "Закрепление",
+              "Мини-проект",
+            ][index]
+          : index
+            ? "Задача " + (index + 1)
+            : "Разминка"}{" "}
         {state.solved[id] ? "✓" : ""}
       </h3>
       <p>{desc}</p>
@@ -167,6 +198,26 @@ function Task({ l, data, index }) {
         <Lightbulb />
         Подсказка · {n}/6
       </button>
+      {n > 0 && verdict && (
+        <div className="notice">
+          <strong>Подсказка по последней проверке</strong>
+          <p>
+            {verdict.kind === "mismatch"
+              ? "Сравни программу с входом, на котором она ошиблась. Проверь порядок действий и формат вывода."
+              : verdict.kind === "run-timeout"
+                ? "Проверь, меняется ли условие завершения цикла и нет ли слишком большого числа повторений."
+                : "Найди последнюю строку traceback и проверь указанную операцию."}
+          </p>
+          {verdict.kind === "mismatch" && (
+            <>
+              <p>Ввод теста {verdict.index + 1}</p>
+              <pre>{verdict.input || "Без ввода"}</pre>
+              <p>Ожидалось / получено</p>
+              <pre>{verdict.expected + " / " + verdict.actual}</pre>
+            </>
+          )}
+        </div>
+      )}
       {n > 0 && l.c === "p" && state.code[id] && (
         <p>
           {inputs.some(Boolean) &&
@@ -224,7 +275,22 @@ function Task({ l, data, index }) {
   );
 }
 function Lesson({ l, data, practice, sub }) {
-  const [title, plain, theory, example, steps, error, q, a, quiz, tasks] = data;
+  const [
+    title,
+    plain,
+    theory,
+    example,
+    steps,
+    error,
+    q,
+    a,
+    quiz,
+    tasks,
+    extra,
+  ] = data;
+  const [deep, Deep] = useState(true),
+    [prediction, P] = useState(""),
+    [reveal, R] = useState(false);
   const m = modules.find((m) => m.id === l.m),
     items = course(l.c),
     i = items.indexOf(l),
@@ -296,10 +362,59 @@ function Lesson({ l, data, practice, sub }) {
           </div>
           <h2 id="Теория">Суть урока</h2>
           <p className="lead">{plain}</p>
-          <p>{theory}</p>
+          <div className="row">
+            <button
+              onClick={() => Deep(false)}
+              className={!deep ? "chosen" : ""}
+            >
+              Кратко
+            </button>
+            <button onClick={() => Deep(true)} className={deep ? "chosen" : ""}>
+              Подробно
+            </button>
+          </div>
+          {deep && <p>{theory}</p>}
           <h2 id="Пример">Разбор на примере</h2>
           {l.c === "p" ? (
-            <Editor id={"example" + l.id} initial={example} />
+            <>
+              {extra?.prediction != null && (
+                <details className="card">
+                  <summary>Предскажи результат исходного примера</summary>
+                  <p>
+                    Прочитай исходную программу и запиши предполагаемый вывод до
+                    запуска. Сверка использует результат выполнения именно этого
+                    примера, а не изменённого черновика.
+                  </p>
+                  <pre>{example}</pre>
+                  <label>
+                    Твой прогноз
+                    <textarea
+                      value={prediction}
+                      onChange={(e) => {
+                        P(e.target.value);
+                        R(false);
+                      }}
+                      rows={3}
+                    />
+                  </label>
+                  <button disabled={!prediction.trim()} onClick={() => R(true)}>
+                    Сверить прогноз
+                  </button>
+                  {reveal && (
+                    <div role="status">
+                      <strong>
+                        {prediction.trimEnd() === extra.prediction
+                          ? "Верно"
+                          : "Сравни с результатом эталона"}
+                      </strong>
+                      <pre>{extra.prediction}</pre>
+                      <p>{steps}</p>
+                    </div>
+                  )}
+                </details>
+              )}
+              <Editor id={"example" + l.id} initial={example} />
+            </>
           ) : (
             <>
               <pre>{example}</pre>
@@ -326,6 +441,14 @@ function Lesson({ l, data, practice, sub }) {
             <Task key={j} index={j} data={data} l={l} />
           ))}
           <Path l={l} />
+          <div className="notice" role="status">
+            <b>{isMastered(state, l) ? "Тема освоена" : "Освоение темы"}</b>
+            <p>
+              Тест: {state.quiz[l.id] ?? 0}% (нужно не менее 80%). Задачи:{" "}
+              {tasks.filter((_, n) => state.solved[l.id + "_" + n]).length} из{" "}
+              {tasks.length}. Отметка о прочтении не заменяет проверку знаний.
+            </p>
+          </div>
           <h2>Запомни</h2>
           <p>
             {quiz[0][4]} {quiz[1][4]}
@@ -339,7 +462,7 @@ function Lesson({ l, data, practice, sub }) {
             )}
             <button onClick={() => set("done", l.id, !state.done[l.id])}>
               <Check />
-              {state.done[l.id] ? "Изучено" : "Отметить изученным"}
+              {state.done[l.id] ? "Прочитано" : "Отметить прочитанным"}
             </button>
             <a
               className="primary"
@@ -350,7 +473,6 @@ function Lesson({ l, data, practice, sub }) {
                     ? link(next)
                     : "#/projects"
               }
-              onClick={() => set("done", l.id, true)}
             >
               {m.items.at(-1) === l ? "Экзамен" : "Следующий урок"}
               <ArrowRight />
@@ -376,7 +498,9 @@ function Repair({ m }) {
         initial={initial}
         task={[goal, "", inputs, [], outputs]}
         onResult={(ok) =>
-          ok ? set("solved", "fix" + m.id, true) : mistake(m.items[0].id)
+          ok
+            ? set("solved", "fix" + m.id, true)
+            : recordMistake(m.items[0].id, "repair", 0, goal)
         }
       />
       <button onClick={() => H(!hint)}>
@@ -388,6 +512,15 @@ function Repair({ m }) {
 }
 function Settings() {
   const d = state;
+  function download(name, contents) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob([contents], { type: "application/json" }),
+    );
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
   return (
     <section className="card">
       <h3>Оформление</h3>
@@ -413,17 +546,31 @@ function Settings() {
         </label>
       </p>
       <h3>Данные браузера</h3>
+      {storageWarning && (
+        <p className="notice" role="alert">
+          {storageWarning}
+        </p>
+      )}
+      {recoveryCopy() && (
+        <div className="notice">
+          <p>
+            Сохранена копия повреждённых данных. Она не импортируется
+            автоматически.
+          </p>
+          <button
+            onClick={() => download("kontur-recovery.json", recoveryCopy())}
+          >
+            Скачать исходную копию
+          </button>
+        </div>
+      )}
       <p>
         Файл содержит прогресс и код. Импорт заменяет данные этого браузера.
       </p>
       <div className="row">
         <button
           onClick={() => {
-            let a = document.createElement("a");
-            a.href = URL.createObjectURL(new Blob([JSON.stringify(d)]));
-            a.download = "kontur.json";
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            download("kontur.json", JSON.stringify(d));
           }}
         >
           Экспорт JSON
@@ -436,13 +583,19 @@ function Settings() {
             accept=".json"
             onChange={async (e) => {
               try {
-                let p = JSON.parse(await e.target.files[0].text());
+                const file = e.target.files?.[0];
+                if (!file) return;
+                if (file.size > 25 * 1024 * 1024)
+                  throw Error("Файл больше 25 МБ");
+                const p = JSON.parse(await file.text());
                 if (confirm("Заменить текущий прогресс?")) {
                   restore(p);
                   location.reload();
                 }
-              } catch {
-                alert("Файл не подходит");
+              } catch (error) {
+                alert(
+                  "Импорт отменён. Текущий прогресс сохранён. " + error.message,
+                );
               }
               e.target.value = "";
             }}
@@ -451,8 +604,12 @@ function Settings() {
         <button
           onClick={() => {
             if (confirm("Удалить прогресс и весь сохранённый код?")) {
-              restore();
-              location.reload();
+              try {
+                restore();
+                location.reload();
+              } catch {
+                alert("Не удалось сбросить данные. Текущий прогресс сохранён.");
+              }
             }
           }}
         >
@@ -465,16 +622,20 @@ function Settings() {
 import { restore } from "./store";
 function Progress() {
   let d = state,
-    completed = modules.filter((m) => m.items.every((l) => d.done[l.id]));
+    completed = modules.filter(
+      (m) =>
+        m.items.every((l) => isMastered(d, l)) && (d.exams[m.id] ?? 0) >= 80,
+    );
   return (
     <>
       <div className="grid">
         {[
-          ["Изучено уроков", lessons.filter((l) => d.done[l.id]).length],
+          ["Прочитано уроков", lessons.filter((l) => d.done[l.id]).length],
+          ["Освоено уроков", lessons.filter((l) => isMastered(d, l)).length],
           [
             "Решено задач",
             Object.keys(d.solved).filter(
-              (k) => d.solved[k] && !k.startsWith("projects"),
+              (k) => d.solved[k] && /^([abns]\d+-\d+)_\d+$/.test(k),
             ).length,
           ],
           ["Завершено модулей", completed.length],
@@ -487,7 +648,7 @@ function Progress() {
       </div>
       {Object.keys(names).map((c) => {
         let items = course(c),
-          n = items.filter((l) => d.done[l.id]).length;
+          n = items.filter((l) => isMastered(d, l)).length;
         return (
           <div className="card" key={c}>
             <b>
@@ -520,6 +681,36 @@ function Progress() {
               </a>
             ))
         : "Ошибок пока нет"}
+      <h2>Журнал ошибок</h2>
+      {d.review.length ? (
+        <div className="card">
+          {d.review
+            .filter((e) => find(e.lesson))
+            .slice(0, 30)
+            .map((e, i) => (
+              <a
+                className="line"
+                key={e.time + "-" + i}
+                href={
+                  e.kind === "task"
+                    ? "#/practice/" + e.lesson + "/" + e.item
+                    : link(find(e.lesson))
+                }
+              >
+                <span>
+                  <b>{find(e.lesson).title}</b>
+                  <br />
+                  {e.prompt || "Вернуться к материалу"}
+                </span>
+                <small>{new Date(e.time).toLocaleDateString("ru")}</small>
+              </a>
+            ))}
+        </div>
+      ) : (
+        <p className="muted">
+          Здесь появятся вопросы и задачи, на которых возникли сложности.
+        </p>
+      )}
       <h2>Недавно открытые уроки</h2>
       {d.history.length ? (
         <List items={d.history.map(find).filter(Boolean)} />
@@ -534,18 +725,22 @@ function Library({ p }) {
       modules.find((m) => p !== "netref" || m.c === "n").id,
     ),
     [data, D] = useState([]),
-    [q, Q] = useState("");
+    [q, Q] = useState(""),
+    [failed, Fail] = useState(false);
   const ms = modules.filter((m) =>
     p === "ref" ? m.c === "p" : p === "netref" ? m.c === "n" : true,
   );
   useEffect(() => {
     let alive = true;
     D([]);
+    Fail(false);
     Promise.all(
       modules
         .find((m) => m.id === id)
         .items.map(async (l) => [l, await load(l.id)]),
-    ).then((d) => alive && D(d));
+    )
+      .then((d) => alive && D(d))
+      .catch(() => alive && Fail(true));
     return () => (alive = false);
   }, [id]);
   return (
@@ -570,6 +765,13 @@ function Library({ p }) {
           onChange={(e) => Q(e.target.value)}
         />
       </div>
+      {failed && (
+        <p role="alert">
+          Не удалось загрузить справочник. Выбери другой модуль или обнови
+          страницу.
+        </p>
+      )}
+      {!data.length && !failed && <p>Загрузка…</p>}
       {data
         .filter(([l, d]) =>
           d.slice(0, 8).join(" ").toLowerCase().includes(q.toLowerCase()),

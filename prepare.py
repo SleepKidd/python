@@ -1,5 +1,5 @@
 """Compile the catalogue and run trusted reference programs in temporary directories."""
-import json,shutil,subprocess,sys,tempfile,hashlib,urllib.request,os
+import json,shutil,subprocess,sys,tempfile,hashlib,urllib.request,os,ast
 from pathlib import Path
 py=Path('public/py')
 py.mkdir(parents=True,exist_ok=True)
@@ -19,6 +19,20 @@ def run(code,stdin):
         r=subprocess.run([sys.executable,'-I','-X','utf8','-c',code],input=stdin+'\n',text=True,capture_output=True,timeout=5,cwd=d)
         if r.returncode: raise ValueError((code,stdin,r.stderr))
         return r.stdout.rstrip()
+def predict(code):
+    # Self-contained examples without imports, stdin or sets only.
+    try:
+        tree=ast.parse(code)
+        if any(isinstance(n,(ast.Import,ast.ImportFrom,ast.Set,ast.SetComp)) or
+               (isinstance(n,ast.Name) and n.id in {'input','open','id','hash','set','frozenset','object','eval','exec','globals','locals','__import__'})
+               for n in ast.walk(tree)):
+            return None
+        a,b=run(code,''),run(code,'')
+        if a and a==b and len(a)<=1500: return a
+    except (ValueError, SyntaxError, subprocess.TimeoutExpired):
+        pass
+    return None
+
 def build():
     index=[]
     for group in 'abns':
@@ -37,6 +51,7 @@ def build():
                     assert len(hints)>=4,task
                     task.append([run(solution,s) for s in inputs] if group in 'ab' else [])
                 items.append(dict(id=id,title=title,m=m,c='p' if group in 'ab' else group,count=len(tasks)))
+                if group in 'ab': l.append({'prediction':predict(example)})
                 write(data/(id+'.json'),l)
             index.append(dict(id=m,title=name,items=items,c=items[0]['c']))
     write('src/catalog.json',index)

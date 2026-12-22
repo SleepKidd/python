@@ -45,8 +45,11 @@ import {
   useData,
   save,
   go,
+  isMastered,
+  storageWarning,
 } from "./store";
 import Study from "./Study";
+import { Roadmap, Review } from "./Learning";
 const NetworkLab = lazy(() => import("./Network")),
   Flow = lazy(() => import("./Flow")),
   Works = lazy(() => import("./Works")),
@@ -55,6 +58,8 @@ const pages = {
   home: ["Главная", LayoutDashboard],
   progress: ["Мой прогресс", ChartNoAxesCombined],
   stars: ["Закладки", Bookmark],
+  roadmap: ["Маршрут обучения", Layers],
+  review: ["Карточки повторения", BookOpen],
   p: ["Python", CodeXml],
   n: ["Компьютерные сети", Network],
   s: ["Инфобезопасность", ShieldCheck],
@@ -88,7 +93,7 @@ export function List({ items }) {
   return items.map((l) => (
     <a className="line" key={l.id} href={link(l)}>
       <span>
-        {state.done[l.id] ? "✓ " : ""}
+        {isMastered(state, l) ? "✓ " : state.done[l.id] ? "◦ " : ""}
         {l.title}
       </span>
       <ChevronRight />
@@ -145,7 +150,7 @@ function Dashboard() {
       <div className="grid">
         {Object.keys(names).map((c, i) => {
           let items = course(c),
-            n = items.filter((x) => state.done[x.id]).length,
+            n = items.filter((x) => isMastered(state, x)).length,
             Icon = [Python, Network, ShieldCheck][i];
           return (
             <a key={c} className={"card course " + c} href={"#/" + c}>
@@ -158,7 +163,7 @@ function Dashboard() {
               <h3>{names[c]}</h3>
               <div className="spread row muted">
                 <span>
-                  Уроки · {n} из {items.length}
+                  Освоено · {n} из {items.length}
                 </span>
                 <b>{Math.round((n * 100) / Math.max(1, items.length))}%</b>
               </div>
@@ -166,6 +171,14 @@ function Dashboard() {
             </a>
           );
         })}
+      </div>
+      <div className="grid pair">
+        <a href="#/roadmap" className="card row">
+          <Layers /> Маршрут обучения <ChevronRight />
+        </a>
+        <a href="#/review" className="card row">
+          <BookOpen /> Повторить материал <ChevronRight />
+        </a>
       </div>
       <h2>Быстрый доступ</h2>
       <div className="grid">
@@ -221,6 +234,8 @@ function App() {
   }, [hash, night, data.motion]);
   const match = (t) => t.toLowerCase().includes(query?.trim().toLowerCase());
   function content() {
+    if (p === "roadmap") return <Roadmap />;
+    if (p === "review") return <Review />;
     if (p === "editor")
       return (
         <>
@@ -286,6 +301,11 @@ function App() {
           </a>
         </header>
         <main key={hash}>
+          {storageWarning && (
+            <div className="notice" role="alert">
+              {storageWarning} <a href="#/settings">Настройки</a>
+            </div>
+          )}
           {page !== "home" && !l && <h1>{pages[page][0]}</h1>}
           <Suspense fallback={<p>Загрузка…</p>}>{content()}</Suspense>
         </main>
