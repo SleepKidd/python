@@ -1,16 +1,18 @@
-self.onmessage=async({data:{code,inputs,trace}})=>{
- try{
- const indexURL=new URL('py/',self.location).href
- importScripts(indexURL+'pyodide.js')
- const py=await loadPyodide({indexURL})
- if(code.includes('sqlite3'))await py.loadPackage('sqlite3')
- postMessage({ready:true})
- const results=[]
- for(const input of inputs){
- py.globals.set('source_text',code)
- py.globals.set('input_text',input)
- py.globals.set('tracing',trace)
- results.push(JSON.parse(py.runPython(`
+self.onmessage = async ({ data: { code, inputs, trace } }) => {
+  try {
+    const indexURL = new URL("py/", self.location).href;
+    importScripts(indexURL + "pyodide.js");
+    const py = await loadPyodide({ indexURL });
+    if (code.includes("sqlite3")) await py.loadPackage("sqlite3");
+    postMessage({ ready: true });
+    const results = [];
+    for (const input of inputs) {
+      py.globals.set("source_text", code);
+      py.globals.set("input_text", input);
+      py.globals.set("tracing", trace);
+      results.push(
+        JSON.parse(
+          py.runPython(`
 import sys,io,contextlib,json,traceback,tempfile,os
 def run():
     steps=[]
@@ -44,8 +46,12 @@ def run():
             os.chdir(here)
     return json.dumps(dict(out=output.getvalue().rstrip(),error=error,steps=steps))
 run()
-`)))
- }
- postMessage({results})
- }catch(e){postMessage({failure:String(e)})}
-}
+`),
+        ),
+      );
+    }
+    postMessage({ results });
+  } catch (e) {
+    postMessage({ failure: String(e) });
+  }
+};
