@@ -46,8 +46,10 @@ with sync_playwright() as pw:
  code('print(10+1)');click('Проверить');log('Все тесты пройдены')
  p.reload();expect(p.locator('.cm-content').first).to_contain_text('10+1')
  visit('exams/a0')
- for card in p.locator('section .card').all():
-    if card.locator('.answer').count():card.locator('.answer').first.click()
+ expected=len(next(m for m in mods if m['id']=='a0')['items'])*2
+ expect(p.locator('section .card').filter(has=p.locator('.answer'))).to_have_count(expected,timeout=20000)
+ for card in p.locator('section .card').filter(has=p.locator('.answer')).all():
+    card.locator('.answer').first.click()
  click('Завершить тест');expect(p.locator('main')).to_contain_text('Пройти заново')
  visit('flow');click('Шаг →');expect(p.locator('main')).to_contain_text('Шаг 2')
  click('Пуск');click('Пауза');click('Сначала');expect(p.locator('main')).to_contain_text('Шаг 1')
