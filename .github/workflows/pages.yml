@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -24,9 +25,24 @@ jobs:
           python-version: '3.12'
       - run: npm ci
       - run: npm run build
+      - name: Check browser Python
+        run: |
+          python -m pip install playwright
+          CHROME="$(command -v google-chrome)" python tests/runtime.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      - name: Wait for branch-based Pages deployment if also enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..60}; do
+            running=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=100" --jq '[.workflow_runs[] | select(.path == "dynamic/pages/pages-build-deployment" and .status != "completed")] | length')
+            if [ "$running" = 0 ]; then exit 0; fi
+            sleep 10
+          done
+          echo "Branch deployment has not finished"
+          exit 1
   publish:
     needs: build
     runs-on: ubuntu-latest

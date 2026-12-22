@@ -186,10 +186,20 @@ function Task({ l, data, index }) {
       ))}
       {n >= 5 && (
         <pre>
-          {solution
-            .split("\n")
-            .map((s) => s.replace(/([\p{L}\d_]+)(?=[^\p{L}\d_]*$)/u, "…"))
-            .join("\n")}
+          {l.c !== "p"
+            ? solution.length > 2
+              ? "Начало ответа: " +
+                solution[0] +
+                "… · символов: " +
+                solution.length
+              : "Длина ответа: " +
+                solution.length +
+                " · " +
+                (/^[0-9]+$/.test(solution) ? "число" : "текст")
+            : solution
+                .split("\n")
+                .map((s) => s.replace(/([\p{L}\d_]+)(?=[^\p{L}\d_]*$)/u, "…"))
+                .join("\n")}
         </pre>
       )}
       {n === 6 && (
