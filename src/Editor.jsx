@@ -2,7 +2,9 @@ import { Trace } from "./Trace";
 import React, { useEffect, useRef, useState } from "react";
 import { EditorView, basicSetup } from "codemirror";
 import { python } from "@codemirror/lang-python";
-import { oneDark } from "@codemirror/theme-one-dark";
+import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { tags } from "@lezer/highlight";
+import "./tools-glass.css";
 import { keymap } from "@codemirror/view";
 import { Compartment, EditorState } from "@codemirror/state";
 import { indentWithTab } from "@codemirror/commands";
@@ -15,9 +17,100 @@ import {
   StepForward,
   Maximize,
   Minimize,
+  CodeXml,
+  Terminal,
 } from "lucide-react";
 import { state, set, save, useData } from "./store";
 import { compareTests, createWorkerSession } from "./editorSession";
+
+// Only editor presentation is switched; a compartment keeps the same document,
+// selection, undo history, trace and worker session alive across theme changes.
+const codeSyntax = syntaxHighlighting(
+  HighlightStyle.define([
+    {
+      tag: [tags.keyword, tags.modifier, tags.operatorKeyword],
+      color: "var(--syntax-keyword)",
+      fontWeight: "600",
+    },
+    {
+      tag: [tags.string, tags.regexp, tags.escape],
+      color: "var(--syntax-string)",
+    },
+    {
+      tag: [tags.number, tags.atom, tags.bool, tags.null],
+      color: "var(--syntax-number)",
+    },
+    {
+      tag: [tags.comment, tags.meta],
+      color: "var(--syntax-comment)",
+      fontStyle: "italic",
+    },
+    {
+      tag: [
+        tags.function(tags.definition(tags.variableName)),
+        tags.function(tags.variableName),
+        tags.standard(tags.variableName),
+      ],
+      color: "var(--syntax-function)",
+    },
+    {
+      tag: [tags.typeName, tags.className, tags.namespace, tags.self],
+      color: "var(--syntax-type)",
+    },
+    { tag: tags.operator, color: "var(--syntax-operator)" },
+    { tag: tags.invalid, color: "var(--red)" },
+  ]),
+);
+function codeTheme(dark) {
+  return [
+    EditorView.theme(
+      {
+        "&": { color: "var(--txt)", backgroundColor: "var(--code-bg)" },
+        ".cm-content": { caretColor: "var(--accent)", padding: "14px 0" },
+        ".cm-line": { padding: "0 12px" },
+        ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--accent)" },
+        "&.cm-focused": { outline: "none" },
+        "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
+          {
+            backgroundColor: "var(--code-selection) !important",
+          },
+        ".cm-gutters": {
+          backgroundColor: "var(--code-gutter)",
+          color: "var(--dim)",
+          borderRight: "1px solid var(--edge)",
+        },
+        ".cm-activeLine, .cm-activeLineGutter": {
+          backgroundColor: "var(--tint)",
+        },
+        ".cm-matchingBracket, .cm-nonmatchingBracket": {
+          backgroundColor: "var(--code-selection)",
+        },
+        ".cm-tooltip, .cm-panels": {
+          backgroundColor: "var(--panel-solid, var(--bg))",
+          color: "var(--txt)",
+          borderColor: "var(--edge-strong, var(--edge))",
+        },
+        ".cm-tooltip-autocomplete > ul > li[aria-selected]": {
+          backgroundColor: "var(--tint)",
+          color: "var(--txt)",
+        },
+        ".cm-searchMatch": {
+          backgroundColor: "var(--code-selection)",
+          outline: "1px solid var(--accent)",
+        },
+        ".cm-foldPlaceholder": {
+          color: "var(--dim)",
+          backgroundColor: "var(--hover)",
+          borderColor: "var(--edge)",
+        },
+      },
+      { dark },
+    ),
+    codeSyntax,
+  ];
+}
+const codeDark = codeTheme(true);
+const codeLight = codeTheme(false);
 
 const messages = {
   SyntaxError: "Проверь скобки, кавычки и двоеточия.",
@@ -66,6 +159,17 @@ export default function Editor({
     }),
   );
   const [editable] = useState(() => new Compartment());
+  const [appearance] = useState(() => new Compartment());
+  const [systemDark, setSystemDark] = useState(
+    () => matchMedia("(prefers-color-scheme: dark)").matches,
+  );
+  const dark = data.theme === "dark" || (data.theme === "auto" && systemDark);
+  useEffect(() => {
+    const media = matchMedia("(prefers-color-scheme: dark)");
+    const update = () => setSystemDark(media.matches);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
   const [status, S] = useState(""),
     [out, O] = useState(""),
     [steps, T] = useState([]),
@@ -91,7 +195,7 @@ export default function Editor({
       extensions: [
         basicSetup,
         python(),
-        oneDark,
+        appearance.of(dark ? codeDark : codeLight),
         EditorView.lineWrapping,
         editable.of([
           EditorState.readOnly.of(false),
@@ -118,7 +222,12 @@ export default function Editor({
       v.destroy();
       if (view.current === v) view.current = null;
     };
-  }, [id, initial, session, editable]);
+  }, [id, initial, session, editable, appearance]);
+  useEffect(() => {
+    view.current?.dispatch({
+      effects: appearance.reconfigure(dark ? codeDark : codeLight),
+    });
+  }, [dark, appearance]);
   useEffect(() => {
     function changed() {
       F(document.fullscreenElement === panel.current);
@@ -258,7 +367,8 @@ export default function Editor({
   const sourceLine = traceSource.split("\n")[current?.[0] - 1] || "";
   return (
     <section
-      className="editor"
+      className="editor tools-editor"
+      aria-busy={!!status}
       ref={panel}
       style={
         full
@@ -273,8 +383,11 @@ export default function Editor({
           : undefined
       }
     >
-      <div className="row">
-        <strong>main.py</strong>
+      <div className="row editor-toolbar">
+        <strong className="editor-file">
+          <CodeXml aria-hidden="true" size={18} />
+          main.py
+        </strong>
         <span className="grow" />
         <button
           aria-label="Уменьшить шрифт"
@@ -358,8 +471,8 @@ export default function Editor({
         </button>
       </div>
       {notice && <p role="status">{notice}</p>}
-      <div ref={host} style={{ fontSize: font }} />
-      <label>
+      <div className="editor-host" ref={host} style={{ fontSize: font }} />
+      <label className="editor-input">
         Ввод · по строке на каждый input()
         <textarea
           disabled={!!status}
@@ -367,7 +480,7 @@ export default function Editor({
           onChange={(e) => set("stdin", id, e.target.value)}
         />
       </label>
-      <div className="row">
+      <div className="row editor-actions">
         <button className="primary" disabled={!!status} onClick={() => run()}>
           <Play />
           Запустить
@@ -387,7 +500,7 @@ export default function Editor({
         </button>
       </div>
       {current && (
-        <section>
+        <section className="editor-trace">
           <div className="row">
             <button
               onClick={() => {
@@ -458,12 +571,18 @@ export default function Editor({
           )}
         </section>
       )}
-      <div className="row">
-        Консоль
+      <div className="row editor-console-header">
+        <strong>
+          <Terminal size={17} aria-hidden="true" /> Консоль
+        </strong>
         <span className="grow" />
         <button onClick={() => O("")}>Очистить</button>
       </div>
-      <pre role="log" aria-live="polite">
+      <pre
+        className={"tool-console" + (status ? " console-busy" : "")}
+        role="log"
+        aria-live="polite"
+      >
         {status || out || "›"}
       </pre>
     </section>

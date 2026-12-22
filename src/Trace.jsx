@@ -1,4 +1,5 @@
 import React from "react";
+import "./tools-glass.css";
 function shape(text) {
   const t = text.trim();
   return /^(if|elif|for|while)\b/.test(t)
@@ -13,7 +14,7 @@ export function Trace({ steps, index, source, jump }) {
   const line = (s) =>
     s[3] === "return" ? "Выход из блока" : source.split("\n")[s[0] - 1] || "";
   return (
-    <div className="trace">
+    <div className="trace tool-trace trace-runtime">
       {steps.map(
         (s, i) =>
           Math.abs(i - index) <= 2 && (
@@ -24,6 +25,7 @@ export function Trace({ steps, index, source, jump }) {
                   (s[3] === "return" ? "end" : shape(line(s))) +
                   (index === i ? " current" : "")
                 }
+                aria-current={index === i ? "step" : undefined}
                 onClick={() => jump(i)}
               >
                 <b>{s[0]}</b>
@@ -32,7 +34,7 @@ export function Trace({ steps, index, source, jump }) {
             </React.Fragment>
           ),
       )}
-      <div className="row">
+      <div className="row trace-values">
         {Object.entries(frame[1]).map(([key, v]) => (
           <code
             className={steps[index - 1]?.[1][key] !== v ? "changed" : ""}
@@ -52,19 +54,21 @@ export function Scenario({ example, steps }) {
     .filter(Boolean);
   const chain = parts.length < 2 ? [example, steps] : parts;
   return (
-    <section className="card">
+    <section className="card trace-scenario">
       <div className="row spread">
         <b>Разбор по шагам</b>
         <span>
           {i + 1} / {chain.length}
         </span>
       </div>
-      <div className="trace">
+      <progress aria-label="Разбор по шагам" value={i + 1} max={chain.length} />
+      <div className="trace tool-trace">
         {chain.map((s, j) => (
           <React.Fragment key={j}>
             {j > 0 && <span>↓</span>}
             <button
               onClick={() => I(j)}
+              aria-current={i === j ? "step" : undefined}
               className={
                 (i === j ? "current " : "") +
                 (j === 0 || j === chain.length - 1 ? "end" : "")

@@ -56,9 +56,22 @@ function Quiz({ questions, id, exam = false }) {
     }
   }
   return (
-    <section>
+    <section className="quiz">
+      <div className="quiz-progress">
+        <span>
+          Ответы{" "}
+          <b>
+            {answers.filter(Boolean).length} / {questions.length}
+          </b>
+        </span>
+        <progress
+          aria-label="Отвечено вопросов"
+          value={answers.filter(Boolean).length}
+          max={questions.length}
+        />
+      </div>
       {questions.map((q, i) => (
-        <div className="card" key={i}>
+        <div className="card quiz-card" key={i}>
           <strong>
             {i + 1}. {q[0]}
           </strong>
@@ -75,6 +88,7 @@ function Quiz({ questions, id, exam = false }) {
                       : "chosen"
                     : "")
               }
+              aria-pressed={answers[i] === k}
               disabled={end || (!exam && !!answers[i])}
               onClick={() => choose(i, k)}
             >
@@ -82,7 +96,7 @@ function Quiz({ questions, id, exam = false }) {
             </button>
           ))}
           {(end || (!exam && answers[i])) && (
-            <p>
+            <p className="quiz-feedback">
               {answers[i] === 1 ? "Верно. " : "Ответ — " + q[1] + ". "}
               {q[4]}
             </p>
@@ -144,7 +158,7 @@ function Task({ l, data, index }) {
   }
   const norm = (s) => s.trim().replace(/\s+/g, " ").toLowerCase();
   return (
-    <div className="card" id={"task" + index}>
+    <div className="card task-card" id={"task" + index}>
       <h3>
         {data[9].length === 6
           ? [
@@ -230,11 +244,15 @@ function Task({ l, data, index }) {
               : ""}
         </p>
       )}
-      {hints.slice(0, n).map((s, i) => (
-        <p key={i}>
-          {i + 1}. {s}
-        </p>
-      ))}
+      {n > 0 && (
+        <div className="hints">
+          {hints.slice(0, n).map((s, i) => (
+            <p key={i}>
+              {i + 1}. {s}
+            </p>
+          ))}
+        </div>
+      )}
       {n >= 5 && (
         <pre>
           {l.c !== "p"
@@ -325,16 +343,23 @@ function Lesson({ l, data, practice, sub }) {
 
   return (
     <article>
-      <div className="row spread">
-        <a className="sub" href={"#/" + l.c}>
-          {m.title} · {i + 1} / {items.length}
-        </a>
-        <button onClick={() => set("stars", l.id, !state.stars[l.id])}>
-          <Bookmark fill={state.stars[l.id] ? "currentColor" : "none"} />
-          {state.stars[l.id] ? "В закладках" : "В закладки"}
-        </button>
+      <div className="lesson-heading">
+        <div className="row spread">
+          <a className="sub" href={"#/" + l.c}>
+            {m.title} · {i + 1} / {items.length}
+          </a>
+          <button onClick={() => set("stars", l.id, !state.stars[l.id])}>
+            <Bookmark fill={state.stars[l.id] ? "currentColor" : "none"} />
+            {state.stars[l.id] ? "В закладках" : "В закладки"}
+          </button>
+        </div>
+        <h1>{title}</h1>
+        <progress
+          aria-label="Позиция в курсе"
+          value={i + 1}
+          max={items.length}
+        />
       </div>
-      <h1>{title}</h1>
       {practice ? (
         <>
           <a href={link(l)}>← К теории</a>
@@ -360,20 +385,27 @@ function Lesson({ l, data, practice, sub }) {
               </button>
             ))}
           </div>
-          <h2 id="Теория">Суть урока</h2>
-          <p className="lead">{plain}</p>
-          <div className="row">
-            <button
-              onClick={() => Deep(false)}
-              className={!deep ? "chosen" : ""}
-            >
-              Кратко
-            </button>
-            <button onClick={() => Deep(true)} className={deep ? "chosen" : ""}>
-              Подробно
-            </button>
-          </div>
-          {deep && <p>{theory}</p>}
+          <section className="theory-panel">
+            <h2 id="Теория">Суть урока</h2>
+            <p className="lead">{plain}</p>
+            <div className="segmented" role="group" aria-label="Режим теории">
+              <button
+                onClick={() => Deep(false)}
+                aria-pressed={!deep}
+                className={!deep ? "chosen" : ""}
+              >
+                Кратко
+              </button>
+              <button
+                onClick={() => Deep(true)}
+                aria-pressed={deep}
+                className={deep ? "chosen" : ""}
+              >
+                Подробно
+              </button>
+            </div>
+            {deep && <p className="theory-text">{theory}</p>}
+          </section>
           <h2 id="Пример">Разбор на примере</h2>
           {l.c === "p" ? (
             <>
@@ -441,7 +473,7 @@ function Lesson({ l, data, practice, sub }) {
             <Task key={j} index={j} data={data} l={l} />
           ))}
           <Path l={l} />
-          <div className="notice" role="status">
+          <div className="notice info" role="status">
             <b>{isMastered(state, l) ? "Тема освоена" : "Освоение темы"}</b>
             <p>
               Тест: {state.quiz[l.id] ?? 0}% (нужно не менее 80%). Задачи:{" "}
@@ -628,7 +660,7 @@ function Progress() {
     );
   return (
     <>
-      <div className="grid">
+      <div className="grid metrics-grid">
         {[
           ["Прочитано уроков", lessons.filter((l) => d.done[l.id]).length],
           ["Освоено уроков", lessons.filter((l) => isMastered(d, l)).length],
@@ -640,9 +672,9 @@ function Progress() {
           ],
           ["Завершено модулей", completed.length],
         ].map(([t, n]) => (
-          <div key={t} className="card">
+          <div key={t} className="card metric">
             {t}
-            <h2>{n}</h2>
+            <strong>{n}</strong>
           </div>
         ))}
       </div>
@@ -771,7 +803,11 @@ function Library({ p }) {
           страницу.
         </p>
       )}
-      {!data.length && !failed && <p>Загрузка…</p>}
+      {!data.length && !failed && (
+        <p className="loading" role="status">
+          Загрузка…
+        </p>
+      )}
       {data
         .filter(([l, d]) =>
           d.slice(0, 8).join(" ").toLowerCase().includes(q.toLowerCase()),
@@ -826,7 +862,9 @@ export default function Study({ p, id, sub }) {
     return d ? (
       <Lesson l={l} data={d} practice={p === "practice"} sub={sub} />
     ) : (
-      <p>Загрузка…</p>
+      <p className="loading" role="status">
+        Загрузка…
+      </p>
     );
   if (p === "settings") return <Settings />;
   if (p === "progress") return <Progress />;
@@ -869,7 +907,9 @@ export default function Study({ p, id, sub }) {
         </a>
       </article>
     ) : (
-      <p>Загрузка…</p>
+      <p className="loading" role="status">
+        Загрузка…
+      </p>
     );
   if (names[p] || ["practice", "exams"].includes(p))
     return modules
@@ -881,10 +921,27 @@ export default function Study({ p, id, sub }) {
             <ChevronRight />
           </a>
         ) : (
-          <details open={i === 0 || x.id === find(state.last)?.m} key={x.id}>
+          <details
+            className="module-card"
+            open={i === 0 || x.id === find(state.last)?.m}
+            key={x.id}
+          >
             <summary>
-              {i + 1}. {x.title} · {x.items.length}
+              <span className="module-title">
+                <span>
+                  {i + 1}. {x.title}
+                </span>
+                <span className="count">
+                  {x.items.filter((l) => isMastered(state, l)).length} /{" "}
+                  {x.items.length}
+                </span>
+              </span>
             </summary>
+            <progress
+              aria-label={"Освоение модуля " + x.title}
+              value={x.items.filter((l) => isMastered(state, l)).length}
+              max={x.items.length}
+            />
             {p === "practice" ? (
               x.items.map((y) => (
                 <a

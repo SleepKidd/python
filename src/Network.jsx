@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import "./tools-glass.css";
 import { Monitor, Router, Server, Network } from "lucide-react";
 import { state } from "./store";
 import {
@@ -179,7 +180,7 @@ export default function Net() {
         шлюз. DNS и веб используют выбранную цель как условный учебный сервер;
         это демонстрация протоколов, а не работа с настоящим сайтом.
       </p>
-      <div className="row">
+      <div className="row tool-toolbar net-device-toolbar">
         {Object.keys(icons).map((k) => (
           <button
             key={k}
@@ -208,102 +209,181 @@ export default function Net() {
           Сначала
         </button>
       </div>
-      <div className="card" style={{ overflow: "auto" }}>
-        <svg
-          style={{ minWidth: 575, width: "100%" }}
-          viewBox={"0 0 710 " + Math.ceil(nodes.length / 4) * 130}
+      <div className="card network-board">
+        <div className="row spread network-board-heading">
+          <strong>Схема сети</strong>
+          <div className="row diagram-legend">
+            <span>
+              <i className="legend-source" aria-hidden="true" /> Источник
+            </span>
+            <span>
+              <i className="legend-target" aria-hidden="true" /> Цель
+            </span>
+          </div>
+        </div>
+        <div
+          className="network-canvas"
+          tabIndex={0}
+          role="region"
+          aria-label="Схема сети с горизонтальной прокруткой"
         >
-          {edges.map((e, j) => (
-            <polyline
-              key={j}
-              points={points(e.slice(0, 2))}
-              fill="none"
-              stroke="var(--dim)"
-              strokeWidth="2"
-            />
-          ))}
-          {cur && (
-            <polyline
-              points={points(cur.way)}
-              stroke="var(--accent)"
-              fill="none"
-              strokeWidth="4"
-            />
-          )}
-          {nodes.map(({ ip, type, mask, second, prefix }, j) => {
-            let Icon = icons[type];
-            return (
-              <g
-                key={j}
-                transform={"translate(" + pos(j) + ")"}
-                style={{
-                  cursor: "pointer",
-                  color: j === a ? "var(--accent)" : "var(--txt)",
-                }}
-                role="button"
-                tabIndex={0}
-                aria-label={"Выбрать " + type + " " + (j + 1)}
-                onClick={() => pickSource(j)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    pickSource(j);
-                  }
-                }}
+          <svg
+            className="network-diagram"
+            style={{ minWidth: 575, width: "100%" }}
+            viewBox={"0 0 710 " + Math.ceil(nodes.length / 4) * 130}
+            aria-label="Интерактивная топология сети"
+          >
+            <defs>
+              <linearGradient id="net-device-glass" x1="0" x2="0" y1="0" y2="1">
+                <stop stopColor="var(--diagram-top)" />
+                <stop offset="1" stopColor="var(--diagram-bottom)" />
+              </linearGradient>
+              <linearGradient
+                id="net-device-active"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
               >
-                <rect
-                  x="-67"
-                  y="-49"
-                  width="134"
-                  height="98"
-                  rx="14"
-                  fill="var(--bg)"
-                  stroke={j === b ? "#efa952" : "currentColor"}
+                <stop stopColor="var(--diagram-selected-top)" />
+                <stop offset="1" stopColor="var(--diagram-selected-bottom)" />
+              </linearGradient>
+            </defs>
+            {edges.map((e, j) => (
+              <polyline
+                key={j}
+                points={points(e.slice(0, 2))}
+                fill="none"
+                className="network-cable"
+                stroke="var(--edge-strong, var(--dim))"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            ))}
+            {cur && (
+              <g
+                fill="none"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <polyline
+                  points={points(cur.way)}
+                  stroke="var(--accent)"
+                  strokeOpacity=".16"
+                  strokeWidth="9"
                 />
-                <Icon x="-10" y="-38" />
-                <text
-                  textAnchor="middle"
-                  fill="currentColor"
-                  y="6"
-                  fontSize="13"
+                <polyline
+                  points={points(cur.way)}
+                  className="network-route"
+                  stroke="var(--accent)"
+                  strokeWidth="3"
+                />
+              </g>
+            )}
+            {nodes.map(({ ip, type, mask, second, prefix }, j) => {
+              let Icon = icons[type];
+              return (
+                <g
+                  key={j}
+                  transform={"translate(" + pos(j) + ")"}
+                  className={
+                    "net-node" +
+                    (j === a ? " is-source" : "") +
+                    (j === b ? " is-target" : "")
+                  }
+                  role="button"
+                  tabIndex={0}
+                  aria-label={"Выбрать " + type + " " + (j + 1)}
+                  onClick={() => pickSource(j)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      pickSource(j);
+                    }
+                  }}
                 >
-                  {type} {j + 1}
-                </text>
-                <text
-                  textAnchor="middle"
-                  y="29"
-                  fill="var(--dim)"
-                  fontSize="13"
-                >
-                  {ip && (type === "Шлюз" ? "1: " : "") + ip + "/" + mask}
-                </text>
-                {type === "Шлюз" && (
+                  <rect
+                    x="-67"
+                    y="-49"
+                    width="134"
+                    height="98"
+                    rx="14"
+                    className="net-node-surface"
+                    fill={
+                      j === a
+                        ? "url(#net-device-active)"
+                        : "url(#net-device-glass)"
+                    }
+                    stroke="var(--edge-strong, var(--dim))"
+                  />
+                  <rect
+                    x="-63"
+                    y="-45"
+                    width="126"
+                    height="90"
+                    rx="11"
+                    fill="none"
+                    className="net-node-rim"
+                    aria-hidden="true"
+                  />
+                  <Icon x="-10" y="-38" className="net-device-icon" />
                   <text
                     textAnchor="middle"
-                    y="43"
-                    fill="var(--dim)"
-                    fontSize="12"
+                    fill="currentColor"
+                    y="6"
+                    fontSize="13"
+                    fontWeight="650"
                   >
-                    {"2: " + second + "/" + prefix}
+                    {type} {j + 1}
                   </text>
-                )}
-              </g>
-            );
-          })}
-          {cur &&
-            auto &&
-            state.motion &&
-            !matchMedia("(prefers-reduced-motion: reduce)").matches && (
-              <circle key={i} r="8" fill="#63ffcd">
-                <animateMotion
-                  dur="1.6s"
-                  fill="freeze"
-                  path={"M" + cur.way.map((x) => pos(x).join(" ")).join(" L")}
-                />
-              </circle>
-            )}
-        </svg>
-        <div className="row">
+                  <text
+                    textAnchor="middle"
+                    y="29"
+                    fill="var(--dim)"
+                    fontSize="13"
+                  >
+                    {ip && (type === "Шлюз" ? "1: " : "") + ip + "/" + mask}
+                  </text>
+                  {type === "Шлюз" && (
+                    <text
+                      textAnchor="middle"
+                      y="43"
+                      fill="var(--dim)"
+                      fontSize="12"
+                    >
+                      {"2: " + second + "/" + prefix}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+            {cur &&
+              auto &&
+              state.motion &&
+              !matchMedia("(prefers-reduced-motion: reduce)").matches && (
+                <g key={i} aria-hidden="true" className="network-packet">
+                  <circle r="10" fill="var(--accent)" opacity=".22" />
+                  <circle
+                    r="5.5"
+                    fill="var(--accent)"
+                    stroke="var(--highlight, #fff)"
+                    strokeWidth="1.5"
+                  />
+                  <animateMotion
+                    dur="1.6s"
+                    fill="freeze"
+                    path={"M" + cur.way.map((x) => pos(x).join(" ")).join(" L")}
+                  />
+                </g>
+              )}
+          </svg>
+        </div>
+        <p className="network-scroll-hint">
+          Прокрути схему по горизонтали, чтобы увидеть все устройства.
+        </p>
+        <div className="row network-fields">
           От
           <select
             aria-label="Источник"
@@ -375,7 +455,7 @@ export default function Net() {
           </ul>
         </details>
         {s.type !== "Коммутатор" && (
-          <div className="row">
+          <div className="row network-config">
             {[
               ["ip", "IPv4"],
               ["mask", "Префикс"],
@@ -399,14 +479,14 @@ export default function Net() {
           </div>
         )}
       </div>
-      <div className="row">
+      <div className="row tool-toolbar network-protocols">
         {Object.keys(titles).map((k) => (
           <button key={k} onClick={() => send(k)}>
             {titles[k]}
           </button>
         ))}
       </div>
-      <pre role="log">
+      <pre className="tool-console network-log" role="log" aria-live="polite">
         {log}
         {cur &&
           "\n" +
@@ -419,7 +499,12 @@ export default function Net() {
             cur.way.map((x) => x + 1).join(" → ")}
       </pre>
       {cur && (
-        <div className="row">
+        <div className="row network-playback">
+          <progress
+            aria-label="Передача пакетов"
+            value={i + 1}
+            max={events.length}
+          />
           <button
             onClick={() => {
               U(false);
@@ -446,7 +531,7 @@ export default function Net() {
         </div>
       )}
       <h3>Виртуальная консоль</h3>
-      <form className="row" onSubmit={command}>
+      <form className="row network-command" onSubmit={command}>
         <input
           className="grow"
           aria-label="Виртуальная команда"

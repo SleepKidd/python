@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import "./tools-glass.css";
 import { lessons } from "./store";
 const schemes = [
   ["Сумма от 1 до n", "s = 0", "n > 0", "s += n", "n -= 1", "s"],
@@ -65,8 +66,9 @@ export default function Flow() {
   }
   return (
     <>
-      <div className="row">
+      <div className="row tool-toolbar flow-toolbar">
         <select
+          aria-label="Алгоритм"
           value={mode}
           onChange={(e) => {
             reset();
@@ -93,10 +95,28 @@ export default function Flow() {
           />
         </label>
       </div>
-      <div className="grid pair">
-        <div className="card">
-          <svg viewBox="0 0 390 535" style={{ width: "100%", maxHeight: 510 }}>
+      <div className="grid pair flow-workspace">
+        <div className="card flow-diagram-card">
+          <svg
+            className="flow-diagram"
+            viewBox="0 0 390 535"
+            aria-label="Блок-схема алгоритма"
+          >
             <defs>
+              <linearGradient id="flow-block-glass" x1="0" x2="0" y1="0" y2="1">
+                <stop stopColor="var(--diagram-top)" />
+                <stop offset="1" stopColor="var(--diagram-bottom)" />
+              </linearGradient>
+              <linearGradient
+                id="flow-block-active"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop stopColor="var(--diagram-selected-top)" />
+                <stop offset="1" stopColor="var(--diagram-selected-bottom)" />
+              </linearGradient>
               <marker
                 id="arrow"
                 markerWidth="7"
@@ -106,6 +126,16 @@ export default function Flow() {
                 orient="auto"
               >
                 <path d="M0 0L6 3L0 6Z" fill="var(--dim)" />
+              </marker>
+              <marker
+                id="arrow-active"
+                markerWidth="7"
+                markerHeight="7"
+                refX="6"
+                refY="3"
+                orient="auto"
+              >
+                <path d="M0 0L6 3L0 6Z" fill="var(--accent)" />
               </marker>
             </defs>
             {[
@@ -117,16 +147,25 @@ export default function Flow() {
               "M68 410H26V195H145V206",
               "M234 250H311V388",
               "M311 431V467",
-            ].map((d, j) => (
-              <path
-                key={j}
-                d={d}
-                fill="none"
-                stroke="var(--dim)"
-                strokeWidth="1.7"
-                markerEnd="url(#arrow)"
-              />
-            ))}
+            ].map((d, j) => {
+              const from = [0, 1, 2, 3, 4, 5, 3, 6][j];
+              const to = [1, 2, 3, 4, 5, 3, 6, 7][j];
+              const isActive =
+                i > 0 && frames[i - 1][0] === from && active === to;
+              return (
+                <path
+                  key={j}
+                  d={d}
+                  fill="none"
+                  className={"flow-route" + (isActive ? " is-active" : "")}
+                  stroke={isActive ? "var(--accent)" : "var(--dim)"}
+                  strokeWidth={isActive ? "2.5" : "1.5"}
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                  markerEnd={isActive ? "url(#arrow-active)" : "url(#arrow)"}
+                />
+              );
+            })}
             <text x="159" y="312" fill="var(--dim)">
               Да
             </text>
@@ -143,9 +182,17 @@ export default function Flow() {
                   [27, 95, 165, 250, 340, 410, 410, 489][j] +
                   ")"
                 }
-                fill={active === j ? "#70ebd4" : "var(--bg)"}
-                stroke={active === j ? "#70ebd4" : "var(--dim)"}
-                style={{ transition: "fill .25s" }}
+                className={"flow-node" + (active === j ? " is-active" : "")}
+                fill={
+                  active === j
+                    ? "url(#flow-block-active)"
+                    : "url(#flow-block-glass)"
+                }
+                stroke={
+                  active === j
+                    ? "var(--accent)"
+                    : "var(--edge-strong, var(--dim))"
+                }
               >
                 {j === 3 ? (
                   <path d="M-89 0L0 -44 89 0 0 44Z" />
@@ -157,14 +204,16 @@ export default function Flow() {
                     y="-21"
                     width="152"
                     height="42"
-                    rx={j === 0 || j === 7 ? 22 : 0}
+                    rx={j === 0 || j === 7 ? 22 : 2}
                   />
                 )}
                 <text
                   textAnchor="middle"
                   y="5"
                   stroke="none"
-                  fill={active === j ? "#092620" : "var(--txt)"}
+                  fill="var(--txt)"
+                  fontWeight={active === j ? 700 : 550}
+                  fontSize="13"
                 >
                   {b}
                 </text>
@@ -172,9 +221,9 @@ export default function Flow() {
             ))}
           </svg>
         </div>
-        <section className="card">
+        <section className="card flow-controls">
           <h3>{title}</h3>
-          <div className="row">
+          <div className="row flow-playback">
             <button onClick={reset}>Сначала</button>
             <button className="primary" onClick={() => A(!auto)} disabled={end}>
               {auto ? "Пауза" : "Пуск"}
@@ -188,7 +237,11 @@ export default function Flow() {
             >
               Шаг →
             </button>
-            <select value={speed} onChange={(e) => S(+e.target.value)}>
+            <select
+              aria-label="Скорость выполнения блок-схемы"
+              value={speed}
+              onChange={(e) => S(+e.target.value)}
+            >
               {[1400, 700, 350].map((s, j) => (
                 <option key={s} value={s}>
                   {["0.5×", "1×", "2×"][j]}
@@ -196,23 +249,30 @@ export default function Flow() {
               ))}
             </select>
           </div>
-          <p>
+          <p className="flow-step" aria-live={auto ? "off" : "polite"}>
             Шаг {i + 1} из {frames.length} · {blocks[active]}
           </p>
-          <pre>
+          <progress
+            aria-label="Выполнение алгоритма"
+            value={i + 1}
+            max={frames.length}
+          />
+          <pre className="flow-code">
             {lines.map(
               (l, j) =>
                 l && (
-                  <div
+                  <code
                     key={j}
-                    style={active === j ? { background: "#26554e" } : {}}
+                    className={
+                      "flow-code-line" + (active === j ? " is-active" : "")
+                    }
                   >
                     {l}
-                  </div>
+                  </code>
                 ),
             )}
           </pre>
-          <pre>
+          <pre className="flow-variables">
             {"n = " +
               (i ? num : "—") +
               "\n" +

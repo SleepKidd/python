@@ -3,11 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#101215" />
+    <meta name="theme-color" content="#0c1118" />
     <title>Контур</title>
+    <script>
+      // Apply the persisted appearance before React renders (no theme flash).
+      try {
+        const appearance = JSON.parse(
+          localStorage.getItem("kontur-v1") || "{}",
+        );
+        const light =
+          appearance.theme === "light" ||
+          (appearance.theme === "auto" &&
+            !matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.className =
+          (light ? "light" : "dark") +
+          (appearance.motion === false ? " still" : "");
+        document.querySelector('meta[name="theme-color"]').content = light
+          ? "#e9eef2"
+          : "#0c1118";
+      } catch {}
+    </script>
     <link rel="icon" href="data:," />
   </head>
-  <body style="margin: 0">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

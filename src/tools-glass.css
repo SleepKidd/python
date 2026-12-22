@@ -1,0 +1,504 @@
+/* Tool-specific materials, consistent with the global Glass token palette.
+   Native CodeMirror surfaces use solid deep material for legibility and
+   avoid backdrop filters on scrolling lines. */
+.tools-editor,
+.network-board,
+.flow-workspace,
+.trace-scenario {
+  --diagram-top: #293740;
+  --diagram-bottom: #151d25;
+  --diagram-selected-top: #274c65;
+  --diagram-selected-bottom: #182b3a;
+  --diagram-rim: rgba(235, 248, 255, 0.13);
+}
+.light .tools-editor,
+.light .network-board,
+.light .flow-workspace,
+.light .trace-scenario {
+  --diagram-top: #ffffff;
+  --diagram-bottom: #e6ecf1;
+  --diagram-selected-top: #e9f4ff;
+  --diagram-selected-bottom: #d3e6f4;
+  --diagram-rim: rgba(255, 255, 255, 0.9);
+}
+.editor.tools-editor {
+  --code-bg: #10171e;
+  --code-gutter: #151e26;
+  --code-selection: #28415a;
+  --syntax-keyword: #98c8fc;
+  --syntax-string: #a9d8b8;
+  --syntax-number: #f0c992;
+  --syntax-comment: #9daebd;
+  --syntax-function: #a7dce4;
+  --syntax-type: #dfc5a0;
+  --syntax-operator: #b7c4d2;
+  color: var(--txt);
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--txt) 4%, transparent),
+      transparent 44%
+    ),
+    var(--panel);
+  border: 1px solid var(--edge);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+  padding: clamp(13px, 2.4vw, 23px);
+  overflow: hidden;
+}
+.light .editor.tools-editor {
+  --code-bg: #f8fafc;
+  --code-gutter: #eaf0f5;
+  --code-selection: #d1e4f6;
+  --syntax-keyword: #1552a3;
+  --syntax-string: #246746;
+  --syntax-number: #80510e;
+  --syntax-comment: #556b7c;
+  --syntax-function: #085c73;
+  --syntax-type: #80510e;
+  --syntax-operator: #40586a;
+  color-scheme: light;
+}
+.tools-editor:fullscreen {
+  background: var(--panel-solid, var(--bg));
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+}
+.tools-editor .editor-toolbar,
+.tools-editor .editor-console-header {
+  align-items: center;
+  gap: 7px;
+}
+.tools-editor .editor-toolbar {
+  padding: 2px 0 12px;
+  border-bottom: 1px solid var(--edge);
+}
+.tools-editor .editor-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--hover);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: -0.025em;
+}
+.tools-editor .editor-file svg,
+.tools-editor .editor-console-header svg {
+  color: var(--accent);
+}
+.tools-editor .editor-toolbar button {
+  min-height: 36px;
+  min-width: 36px;
+  padding: 7px 9px;
+}
+.tools-editor .editor-toolbar button svg {
+  width: 17px;
+  height: 17px;
+}
+.tools-editor .editor-host {
+  min-width: 0;
+}
+.tools-editor .cm-editor {
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  box-shadow: inset 0 1px var(--diagram-rim);
+  margin: 13px 0 17px;
+  overflow: hidden;
+}
+.tools-editor .cm-editor.cm-focused {
+  border-color: var(--accent);
+}
+.tools-editor .cm-scroller,
+.tools-editor textarea {
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-variant-ligatures: none;
+  line-height: 1.65 !important;
+}
+.tools-editor .cm-scroller {
+  min-height: 190px;
+}
+.tools-editor label.editor-input {
+  font-weight: 650;
+  color: var(--dim);
+  font-size: 12px;
+}
+.tools-editor textarea {
+  color: var(--txt);
+  background: var(--code-bg);
+  padding: 11px 12px;
+  margin: 7px 0 12px;
+  border-color: var(--edge);
+  min-height: 50px;
+  font-size: 14px;
+  resize: vertical;
+}
+.tools-editor .editor-actions {
+  gap: 7px;
+  padding-bottom: 5px;
+}
+.tools-editor .editor-trace {
+  border-top: 1px solid var(--edge);
+  margin: 16px 0;
+  padding-top: 15px;
+}
+.tools-editor .editor-console-header {
+  padding-top: 13px;
+  margin-top: 13px;
+  border-top: 1px solid var(--edge);
+}
+.tools-editor .editor-console-header strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.tools-editor .editor-console-header button {
+  font-size: 12px;
+}
+.tool-console {
+  background: var(--surface-deep, var(--bg));
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  color: var(--txt);
+  box-shadow: inset 0 1px 5px rgba(0, 0, 0, 0.09);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  min-height: 72px;
+  overflow-wrap: anywhere;
+}
+.tools-editor .tool-console {
+  margin-bottom: 0;
+  font-size: 0.94rem;
+  padding: 14px 15px;
+  background: var(--code-bg);
+}
+.tools-editor .console-busy {
+  border-color: var(--accent);
+}
+
+/* Both simulators share the technical drafting surface and SVG glass. */
+.tool-toolbar {
+  border: 1px solid var(--edge);
+  border-radius: 17px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  padding: 11px;
+  gap: 7px;
+}
+.network-board {
+  min-width: 0;
+}
+.network-board-heading {
+  margin: 0 0 13px;
+}
+.diagram-legend {
+  font-size: 12px;
+  color: var(--dim);
+  gap: 13px;
+}
+.diagram-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.diagram-legend i {
+  width: 12px;
+  height: 12px;
+  display: inline-block;
+  border-radius: 4px;
+  border: 1px solid var(--accent);
+  background: var(--tint);
+}
+.diagram-legend i.legend-target {
+  border-style: dashed;
+  border-color: var(--dim);
+  background: transparent;
+}
+.network-canvas,
+.flow-diagram {
+  background-color: var(--surface-deep, var(--bg));
+  background-image: radial-gradient(
+    var(--edge-strong, var(--edge)) 0.65px,
+    transparent 0.65px
+  );
+  background-size: 19px 19px;
+  border: 1px solid var(--edge);
+  border-radius: 15px;
+  box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.07);
+}
+.network-canvas {
+  overflow: auto;
+  padding: 12px 6px;
+  min-width: 0;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+}
+.network-canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.network-scroll-hint {
+  display: none;
+  color: var(--dim);
+  font-size: 12px;
+  margin: 8px 0 0;
+}
+.network-diagram {
+  display: block;
+}
+.network-diagram .net-node {
+  cursor: pointer;
+  color: var(--txt);
+  outline: none;
+}
+.net-node .net-node-surface {
+  transition:
+    stroke 0.18s ease,
+    filter 0.18s ease;
+}
+.net-node .net-node-rim {
+  stroke: var(--diagram-rim);
+  pointer-events: none;
+}
+.net-node.is-target .net-node-surface {
+  stroke: var(--dim);
+  stroke-dasharray: 4 3;
+  stroke-width: 1.7px;
+}
+.net-node.is-source .net-node-surface {
+  stroke: var(--accent);
+  stroke-width: 1.9px;
+}
+.net-node:hover .net-node-surface,
+.net-node:focus-visible .net-node-surface {
+  stroke: var(--accent);
+  stroke-width: 2.3px;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.15));
+}
+.net-node .net-device-icon {
+  color: var(--dim);
+}
+.net-node.is-source .net-device-icon {
+  color: var(--accent);
+}
+.network-route,
+.network-cable {
+  transition:
+    stroke 0.2s ease,
+    stroke-width 0.2s ease;
+}
+.network-packet {
+  pointer-events: none;
+}
+.network-fields {
+  margin-top: 17px;
+}
+.network-fields select {
+  max-width: 100%;
+}
+.network-config label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dim);
+}
+.network-config input {
+  color: var(--txt);
+}
+.network-playback progress {
+  flex: 1 1 100%;
+  margin: 0 0 6px;
+}
+.network-command input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.network-log {
+  min-height: 88px;
+}
+.flow-toolbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  color: var(--dim);
+}
+.flow-toolbar input[type="range"] {
+  accent-color: var(--accent);
+  padding: 0;
+  border: 0;
+}
+.flow-workspace {
+  align-items: stretch;
+  margin-top: 15px;
+}
+.flow-workspace > .card {
+  margin-top: 0;
+}
+.flow-diagram-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 13px;
+}
+.flow-diagram {
+  display: block;
+  width: 100%;
+  max-height: 530px;
+  padding: 9px;
+}
+.flow-node {
+  stroke-width: 1.3px;
+  transition:
+    stroke 0.2s ease,
+    stroke-width 0.2s ease;
+}
+.flow-node.is-active {
+  stroke-width: 2px;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.13));
+}
+.flow-route {
+  transition:
+    stroke 0.2s ease,
+    stroke-width 0.2s ease;
+}
+.flow-controls .flow-step {
+  font-size: 0.9rem;
+  font-weight: 650;
+  margin-bottom: 7px;
+}
+.flow-controls progress {
+  margin: 0 0 16px;
+}
+.flow-code,
+.flow-variables {
+  background: var(--surface-deep, var(--bg));
+  color: var(--txt);
+  border: 1px solid var(--edge);
+}
+.flow-code {
+  padding: 11px 9px;
+}
+.flow-code-line {
+  display: block;
+  min-height: 1.65em;
+  padding: 2px 8px;
+  border-left: 2px solid transparent;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 2px 5px 5px 2px;
+}
+.flow-code-line.is-active {
+  background: var(--tint);
+  border-left-color: var(--accent);
+  color: var(--txt);
+}
+
+/* Execution trace shapes preserve the original educational geometry. */
+.tool-trace.trace button {
+  color: var(--txt);
+  background: linear-gradient(
+    160deg,
+    var(--panel-solid, var(--panel)),
+    var(--surface-deep, var(--bg))
+  );
+  border-color: var(--edge-strong, var(--edge));
+  box-shadow: inset 0 1px var(--diagram-rim, var(--edge));
+  border-radius: 10px;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.tool-trace.trace button.end {
+  border-radius: 40px;
+}
+.tool-trace.trace button.current {
+  background: var(--tint);
+  color: var(--txt);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.tool-trace.trace button.condition,
+.tool-trace.trace button.io {
+  border-radius: 0;
+}
+.tool-trace.trace button:hover {
+  border-color: var(--accent);
+}
+.tool-trace.trace button.current code {
+  color: inherit;
+}
+.tool-trace.trace > span {
+  color: var(--dim);
+  font-weight: 700;
+}
+.tool-trace .trace-values {
+  justify-content: center;
+}
+.tool-trace .trace-values code {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--edge);
+  background: var(--surface-deep, var(--bg));
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.tool-trace .trace-values .changed {
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  background: var(--tint);
+}
+.trace-scenario > progress {
+  margin: 12px 0 18px;
+}
+
+@media (max-width: 760px) {
+  .network-scroll-hint {
+    display: block;
+  }
+}
+@media (max-width: 720px) {
+  .tools-editor.editor {
+    padding: 11px;
+    margin-inline: 0;
+  }
+  .tools-editor .editor-toolbar {
+    gap: 5px;
+  }
+  .tools-editor .editor-toolbar .grow {
+    flex-basis: 100%;
+    height: 0;
+  }
+  .tools-editor .editor-toolbar button {
+    min-height: 40px;
+    min-width: 38px;
+  }
+  .tools-editor .editor-actions button {
+    min-height: 42px;
+  }
+  .tools-editor .cm-scroller {
+    min-height: 170px;
+    max-height: 370px;
+  }
+  .network-canvas {
+    padding: 8px 2px;
+  }
+  .network-config label {
+    flex-wrap: wrap;
+  }
+  .flow-diagram-card {
+    padding: 10px;
+  }
+  .flow-diagram {
+    max-height: none;
+  }
+  .tool-toolbar {
+    border-radius: 12px;
+  }
+}

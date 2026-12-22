@@ -32,6 +32,8 @@ import {
   X,
   Play,
   CalendarDays,
+  UserRound,
+  Check,
 } from "lucide-react";
 import "@fontsource-variable/manrope";
 import "./style.css";
@@ -92,9 +94,33 @@ export const link = (l) => "#/lesson/" + l.id;
 export function List({ items }) {
   return items.map((l) => (
     <a className="line" key={l.id} href={link(l)}>
-      <span>
-        {isMastered(state, l) ? "✓ " : state.done[l.id] ? "◦ " : ""}
-        {l.title}
+      <span className="lesson-link">
+        <span
+          className={
+            "lesson-status" +
+            (isMastered(state, l)
+              ? " learned"
+              : state.done[l.id]
+                ? " read"
+                : "")
+          }
+          title={
+            isMastered(state, l)
+              ? "Освоено"
+              : state.done[l.id]
+                ? "Прочитано"
+                : "Не начато"
+          }
+        >
+          {isMastered(state, l) ? (
+            <Check />
+          ) : state.done[l.id] ? (
+            <BookOpen />
+          ) : (
+            <BookText />
+          )}
+        </span>
+        <span>{l.title}</span>
       </span>
       <ChevronRight />
     </a>
@@ -102,10 +128,11 @@ export function List({ items }) {
 }
 function Dashboard() {
   const l = find(state.last) || lessons[0],
-    m = modules.find((x) => x.id === l.m);
+    m = modules.find((x) => x.id === l.m),
+    moduleMastered = m.items.filter((item) => isMastered(state, item)).length;
   return (
     <>
-      <div className="row spread">
+      <div className="row spread dashboard-heading">
         <h1>Обзор обучения</h1>
         <span className="row muted">
           <CalendarDays />
@@ -139,6 +166,19 @@ function Dashboard() {
             {state.last ? "Продолжить урок" : "Начать обучение"}
             <ArrowRight />
           </a>
+          <div className="hero-progress">
+            <div className="row spread">
+              <span>Прогресс модуля</span>
+              <strong>
+                {moduleMastered} из {m.items.length}
+              </strong>
+            </div>
+            <progress
+              aria-label="Прогресс текущего модуля"
+              value={moduleMastered}
+              max={m.items.length}
+            />
+          </div>
         </div>
       </div>
       <div className="spread row">
@@ -161,13 +201,21 @@ function Dashboard() {
                 <ArrowUpRight />
               </div>
               <h3>{names[c]}</h3>
-              <div className="spread row muted">
+              <p className="course-meta">
+                Модулей: {modules.filter((m) => m.c === c).length} · Уроков:{" "}
+                {items.length}
+              </p>
+              <div className="spread row muted course-progress">
                 <span>
                   Освоено · {n} из {items.length}
                 </span>
                 <b>{Math.round((n * 100) / Math.max(1, items.length))}%</b>
               </div>
-              <progress value={n} max={items.length} />
+              <progress
+                aria-label={"Прогресс курса " + names[c]}
+                value={n}
+                max={items.length}
+              />
             </a>
           );
         })}
@@ -231,8 +279,19 @@ function App() {
     document.title = (l?.title || pages[page][0]) + " · Контур";
     document.documentElement.className =
       (night ? "dark" : "light") + (data.motion ? "" : " still");
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", night ? "#0c1118" : "#e9eef2");
   }, [hash, night, data.motion]);
   const match = (t) => t.toLowerCase().includes(query?.trim().toLowerCase());
+  const searchPages =
+    query === null ? [] : Object.entries(pages).filter(([k, [t]]) => match(t));
+  const searchLessons =
+    query === null
+      ? []
+      : modules.flatMap((m) =>
+          match(m.title) ? m.items : m.items.filter((l) => match(l.title)),
+        );
   function content() {
     if (p === "roadmap") return <Roadmap />;
     if (p === "review") return <Review />;
@@ -258,14 +317,20 @@ function App() {
       {open && <div className="shade mobile" onClick={() => B(false)} />}
       <aside>
         <a className="brand" href="#/home">
-          <Layers />
+          <span className="brand-mark">
+            <Layers />
+          </span>
           Контур
         </a>
-        <nav>
+        <nav id="platform-navigation" aria-label="Разделы платформы">
           {Object.entries(pages).map(([k, [t, Icon]]) => (
             <React.Fragment key={k}>
               {groups[k] && <small>{groups[k]}</small>}
-              <a className={active === k ? "active" : ""} href={"#/" + k}>
+              <a
+                className={active === k ? "active" : ""}
+                aria-current={active === k ? "page" : undefined}
+                href={"#/" + k}
+              >
                 <Icon />
                 {t}
               </a>
@@ -276,7 +341,11 @@ function App() {
       </aside>
       <div className="wrap">
         <header>
-          <button title="Меню" onClick={() => B(!open)}>
+          <button
+            title="Меню"
+            aria-controls="platform-navigation"
+            onClick={() => B(!open)}
+          >
             <PanelLeft />
           </button>
           <div className="crumb">
@@ -296,8 +365,13 @@ function App() {
           >
             {night ? <Sun /> : <Moon />}
           </button>
-          <a className="avatar" href="#/progress" title="Профиль">
-            А
+          <a
+            className="avatar"
+            href="#/progress"
+            title="Профиль"
+            aria-label="Мой прогресс"
+          >
+            <UserRound />
           </a>
         </header>
         <main key={hash}>
@@ -307,7 +381,15 @@ function App() {
             </div>
           )}
           {page !== "home" && !l && <h1>{pages[page][0]}</h1>}
-          <Suspense fallback={<p>Загрузка…</p>}>{content()}</Suspense>
+          <Suspense
+            fallback={
+              <p className="loading" role="status">
+                Загрузка…
+              </p>
+            }
+          >
+            {content()}
+          </Suspense>
         </main>
       </div>
       {query !== null && (
@@ -315,39 +397,40 @@ function App() {
           <div
             className="modal card"
             role="dialog"
+            aria-modal="true"
+            aria-label="Поиск по платформе"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="row">
               <input
                 className="grow"
                 autoFocus
+                aria-label="Урок, модуль или раздел"
                 placeholder="Урок, модуль или раздел"
                 value={query}
                 onChange={(e) => Q(e.target.value)}
               />
-              <button onClick={() => Q(null)}>
+              <button aria-label="Закрыть поиск" onClick={() => Q(null)}>
                 <X />
               </button>
             </div>
             <div
+              className="search-results"
               onClick={(e) => {
                 if (e.target.closest("a")) Q(null);
               }}
             >
-              {Object.entries(pages)
-                .filter(([k, [t]]) => match(t))
-                .map(([k, [t]]) => (
-                  <a className="line" href={"#/" + k} key={k}>
-                    {t}
-                  </a>
-                ))}
-              <List
-                items={modules.flatMap((m) =>
-                  match(m.title)
-                    ? m.items
-                    : m.items.filter((l) => match(l.title)),
-                )}
-              />
+              {searchPages.map(([k, [t]]) => (
+                <a className="line" href={"#/" + k} key={k}>
+                  {t}
+                </a>
+              ))}
+              <List items={searchLessons} />
+              {searchPages.length === 0 && searchLessons.length === 0 && (
+                <p className="muted" role="status">
+                  Ничего не найдено
+                </p>
+              )}
             </div>
           </div>
         </div>
