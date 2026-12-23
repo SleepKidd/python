@@ -47,12 +47,19 @@ export function Trace({ steps, index, source, jump }) {
     </div>
   );
 }
-export function Scenario({ example, steps }) {
+export function Scenario({ example, steps, explanations }) {
   const [i, I] = React.useState(0);
   const parts = example
     .split(/\n|(?<=[.!?])\s+(?=[А-ЯA-Z0-9])|\s+→\s+/)
     .filter(Boolean);
-  const chain = parts.length < 2 ? [example, steps] : parts;
+  const authored =
+    explanations?.length === example.split("\n").length &&
+    explanations.length > 1;
+  const chain = authored
+    ? example.split("\n")
+    : parts.length < 2
+      ? [example, steps]
+      : parts;
   return (
     <section className="card trace-scenario">
       <div className="row spread">
@@ -79,6 +86,7 @@ export function Scenario({ example, steps }) {
           </React.Fragment>
         ))}
       </div>
+      {authored && <p aria-live="polite">{explanations[i]}</p>}
       <div className="row">
         <button onClick={() => I(Math.max(0, i - 1))} disabled={!i}>
           Назад

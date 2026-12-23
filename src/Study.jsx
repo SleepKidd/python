@@ -1,6 +1,14 @@
 import { bugs } from "../content/debug";
 import { Scenario } from "./Trace";
 import Path from "./Path";
+import {
+  LineBreakdown,
+  Glossary,
+  SymbolReference,
+  LessonDemo,
+  MicroPractice,
+  ErrorReference,
+} from "./LessonTools";
 import React, { useEffect, useState, lazy } from "react";
 import {
   Bookmark,
@@ -151,8 +159,8 @@ function Task({ l, data, index }) {
       recordMistake(l.id, "task", index, desc);
       M(
         l.c === "p"
-          ? "Проверь вывод и типы данных."
-          : "Сверь единицы измерения и формат ответа.",
+          ? "Пока не получилось. Сравни вывод с ожидаемым или прочитай пояснение ошибки в редакторе."
+          : "Ответ пока не совпал. Проверь условие и формат ответа; первая подсказка напомнит нужное правило.",
       );
     }
   }
@@ -220,7 +228,7 @@ function Task({ l, data, index }) {
               ? "Сравни программу с входом, на котором она ошиблась. Проверь порядок действий и формат вывода."
               : verdict.kind === "run-timeout"
                 ? "Проверь, меняется ли условие завершения цикла и нет ли слишком большого числа повторений."
-                : "Найди последнюю строку traceback и проверь указанную операцию."}
+                : "Посмотри на последнюю строку сообщения об ошибке: там Python указывает, что пошло не так. Затем найди номер строки кода выше."}
           </p>
           {verdict.kind === "mismatch" && (
             <>
@@ -246,14 +254,26 @@ function Task({ l, data, index }) {
       )}
       {n > 0 && (
         <div className="hints">
-          {hints.slice(0, n).map((s, i) => (
+          {hints.slice(0, Math.min(n, 5)).map((s, i) => (
             <p key={i}>
-              {i + 1}. {s}
+              <b>
+                {
+                  [
+                    "Вспомни теорию",
+                    "Подходящая команда или правило",
+                    "С чего начать",
+                    "План решения",
+                    "Часть решения",
+                  ][i]
+                }
+                :
+              </b>{" "}
+              {s}
             </p>
           ))}
         </div>
       )}
-      {n >= 5 && (
+      {n === 5 && hints.length < 5 && (
         <pre>
           {l.c !== "p"
             ? solution.length > 2
@@ -274,10 +294,23 @@ function Task({ l, data, index }) {
       {n === 6 && (
         <>
           <h3>Разбор решения</h3>
-          <pre>{solution}</pre>
+          {l.c === "p" ? (
+            <LineBreakdown
+              example={solution}
+              steps={hints.slice(2, 4).join("\n")}
+              solution
+            />
+          ) : (
+            <pre>{solution}</pre>
+          )}
           <p>
             {hints[2]} {hints[3]}
           </p>
+          {data[10]?.retry && (
+            <p>
+              <b>Теперь попробуй без подсказки:</b> {data[10].retry}
+            </p>
+          )}
           {outputs.map((v, i) => (
             <pre key={i}>{(inputs[i] || "Без ввода") + " → " + v}</pre>
           ))}
@@ -290,6 +323,36 @@ function Task({ l, data, index }) {
         </>
       )}
     </div>
+  );
+}
+function SecondExample({ l, extra }) {
+  const [opened, O] = useState(false);
+  return (
+    <section className="card">
+      <h3>Чуть более сложный пример</h3>
+      <pre>{extra.example2}</pre>
+      <p>{extra.example2Explanation}</p>
+      {extra.example2Prediction != null && (
+        <details>
+          <summary>Посмотреть, что выведет код</summary>
+          <pre>{extra.example2Prediction}</pre>
+        </details>
+      )}
+      {l.c === "p" && (
+        <>
+          <button onClick={() => O((v) => !v)} aria-expanded={opened}>
+            {opened ? "Скрыть редактор примера" : "Попробовать в редакторе"}
+          </button>
+          {opened && (
+            <Editor
+              id={"example2" + l.id}
+              initial={extra.example2}
+              defaultInput={extra.example2Input ?? ""}
+            />
+          )}
+        </>
+      )}
+    </section>
   );
 }
 function Lesson({ l, data, practice, sub }) {
@@ -379,15 +442,45 @@ function Lesson({ l, data, practice, sub }) {
       ) : (
         <>
           <div className="row toc">
-            {["Теория", "Пример", "Вопросы", "Тест", "Практика"].map((k) => (
+            {["Теория", "Пример", "Вопросы", "Практика", "Тест"].map((k) => (
               <button key={k} onClick={() => jump(k)}>
                 {k}
               </button>
             ))}
           </div>
+          {l.id === "a0-0" && (
+            <section className="card lesson-goal">
+              <h3>Если ты здесь впервые</h3>
+              <p>
+                Начни прямо с этого урока. Ничего устанавливать не нужно: ниже
+                есть готовый редактор, где можно запускать Python. Сначала
+                прочитай объяснение, потом попробуй пример, выполни маленькие
+                задания и ответь на вопросы.
+              </p>
+              <p>
+                Не бойся неправильных ответов: ошибки не ломают твой компьютер,
+                а помогают понять, чего ещё не хватает.
+              </p>
+            </section>
+          )}
           <section className="theory-panel">
-            <h2 id="Теория">Суть урока</h2>
-            <p className="lead">{plain}</p>
+            <h2 id="Теория">Что сегодня изучаем</h2>
+            <p className="lead">{extra?.goal || title}</p>
+            {extra?.why && (
+              <>
+                <h3>Зачем это нужно</h3>
+                <p>{extra.why}</p>
+              </>
+            )}
+            <h3>Простыми словами</h3>
+            <p>{plain}</p>
+            {extra?.analogy && (
+              <>
+                <h3>Пример из жизни</h3>
+                <p>{extra.analogy}</p>
+              </>
+            )}
+            <Glossary context={title + " " + plain + " " + theory} />
             <div className="segmented" role="group" aria-label="Режим теории">
               <button
                 onClick={() => Deep(false)}
@@ -407,8 +500,14 @@ function Lesson({ l, data, practice, sub }) {
             {deep && <p className="theory-text">{theory}</p>}
           </section>
           <h2 id="Пример">Разбор на примере</h2>
+          <LessonDemo id={l.id} />
           {l.c === "p" ? (
             <>
+              <LineBreakdown
+                example={example}
+                lines={extra?.lines}
+                steps={steps}
+              />
               {extra?.prediction != null && (
                 <details className="card">
                   <summary>Предскажи результат исходного примера</summary>
@@ -445,18 +544,36 @@ function Lesson({ l, data, practice, sub }) {
                   )}
                 </details>
               )}
-              <Editor id={"example" + l.id} initial={example} />
+              <p className="lesson-guide">
+                Редактор ниже запускает настоящий Python. Нажми «Запустить»,
+                чтобы увидеть результат, или «По шагам», чтобы проследить
+                изменения значений.
+              </p>
+              <Editor
+                id={"example" + l.id}
+                initial={example}
+                defaultInput={extra?.exampleInput ?? ""}
+              />
             </>
           ) : (
             <>
               <pre>{example}</pre>
-              <a className="sub" href="#/network">
-                Открыть симулятор сети →
-              </a>
+              {l.c === "n" && (
+                <a className="sub" href="#/network">
+                  Открыть симулятор сети →
+                </a>
+              )}
             </>
           )}
           <p>{steps}</p>
-          {l.c !== "p" && <Scenario example={example} steps={steps} />}
+          {extra?.example2 && <SecondExample l={l} extra={extra} />}
+          {l.c !== "p" && (
+            <Scenario
+              example={example}
+              steps={steps}
+              explanations={extra?.lines}
+            />
+          )}
           <div className="notice">
             <b>Частая ошибка</b>
             <p>{error}</p>
@@ -466,12 +583,19 @@ function Lesson({ l, data, practice, sub }) {
             <summary>{q}</summary>
             <p>{a}</p>
           </details>
-          <h2 id="Тест">Проверь себя</h2>
-          <Quiz questions={quiz} id={l.id} />
+          {extra?.faq?.map(([question, answer], index) => (
+            <details key={index}>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
           <h2 id="Практика">Практика</h2>
+          <MicroPractice id={l.id} />
           {tasks.map((_, j) => (
             <Task key={j} index={j} data={data} l={l} />
           ))}
+          <h2 id="Тест">Проверь себя</h2>
+          <Quiz questions={quiz} id={l.id} />
           <Path l={l} />
           <div className="notice info" role="status">
             <b>{isMastered(state, l) ? "Тема освоена" : "Освоение темы"}</b>
@@ -482,9 +606,7 @@ function Lesson({ l, data, practice, sub }) {
             </p>
           </div>
           <h2>Запомни</h2>
-          <p>
-            {quiz[0][4]} {quiz[1][4]}
-          </p>
+          <p>{extra?.summary || quiz[0][4] + " " + quiz[1][4]}</p>
           <div className="row">
             {prev && (
               <a className="btn" href={link(prev)}>
@@ -777,6 +899,15 @@ function Library({ p }) {
   }, [id]);
   return (
     <>
+      {p === "terms" && (
+        <>
+          <Glossary />
+          <SymbolReference />
+          <h2>Понятия по модулям курса</h2>
+        </>
+      )}
+      {p === "ref" && <SymbolReference />}
+      {p === "faq" && <ErrorReference />}
       <div className="row">
         <select
           value={id}

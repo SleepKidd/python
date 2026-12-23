@@ -43,7 +43,10 @@ def build():
             items=[]
             for j,l in enumerate(lessons):
                 id=m+'-'+str(j)
-                title,plain,theory,example,steps,mistake,q,a,quiz,tasks=l
+                title,plain,theory,example,steps,mistake,q,a,quiz,tasks=l[:10]
+                extra=dict(l[10]) if len(l)>10 else {}
+                assert len(l) in (10,11),title
+                if "lines" in extra: assert len(extra["lines"])==len(example.split("\n")),title
                 assert len(quiz)>=3 and len(tasks)>=2,title
                 for question in quiz: assert len(question)==5,question
                 for task in tasks:
@@ -51,7 +54,12 @@ def build():
                     assert len(hints)>=4,task
                     task.append([run(solution,s) for s in inputs] if group in 'ab' else [])
                 items.append(dict(id=id,title=title,m=m,c='p' if group in 'ab' else group,count=len(tasks)))
-                if group in 'ab': l.append({'prediction':predict(example)})
+                if group in 'ab':
+                    extra["prediction"]=predict(example)
+                    if extra.get("example2"):
+                        compile(extra["example2"],id,"exec")
+                        extra["example2Prediction"]=predict(extra["example2"])
+                l=l[:10]+[extra]
                 write(data/(id+'.json'),l)
             index.append(dict(id=m,title=name,items=items,c=items[0]['c']))
     write('src/catalog.json',index)

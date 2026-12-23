@@ -11,7 +11,10 @@ for m in json.loads(Path('src/catalog.json').read_text()):
  if m['c']!='p':continue
  for l in m['items']:
     data=json.loads(Path('dist/data/'+l['id']+'.json').read_text())
-    cases.append((l['id'],data[3],'',data[10].get('prediction') if len(data)>10 else None))
+    extra=data[10] if len(data)>10 else {}
+    cases.append((l['id'],data[3],extra.get('exampleInput',''),extra.get('prediction')))
+    if extra.get('example2'):
+        cases.append((l['id']+' example2',extra['example2'],extra.get('example2Input',''),extra.get('example2Prediction')))
     for desc,code,inputs,hints,outputs in data[9]:
         cases.extend((l['id'],code,x,y) for x,y in zip(inputs,outputs))
 with sync_playwright() as pw:

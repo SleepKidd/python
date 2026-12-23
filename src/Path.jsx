@@ -1,5 +1,4 @@
 import React from "react";
-import { modules } from "./store";
 const related = {
   a: [
     [0, 2, 3],
@@ -54,19 +53,25 @@ export default function Path({ l }) {
     lab = choices[+l.id.split("-")[1] % choices.length];
   return (
     <>
-      <h2>Маршрут практики</h2>
-      <div className="road">
-        <button
-          onClick={() => document.getElementById("Тест").scrollIntoView()}
-        >
-          01 · Начальный тест
-        </button>
-        <a href={"#/practice/" + l.id + "/0"}>02 · Лёгкая задача</a>
-        <a href={"#/practice/" + l.id + "/1"}>03 · Средняя задача</a>
-        <a href={"#/labs/" + lab}>04 · Лабораторная №{lab + 1}</a>
-        <a href={"#/exams/" + l.m}>05 · Проверка модуля</a>
-        <a href={"#/projects/" + projects[k][j]}>06 · Самостоятельный проект</a>
-      </div>
+      <details className="card">
+        <summary>Дополнительная практика и проекты</summary>
+        <p>
+          Переходи к лабораторным и проектам после изучения нужных тем.
+          Необязательно выполнять их прямо сейчас.
+        </p>
+        <div className="road">
+          <button
+            onClick={() => document.getElementById("Тест").scrollIntoView()}
+          >
+            Проверка понимания
+          </button>
+          <a href={"#/practice/" + l.id + "/0"}>Первая задача</a>
+          <a href={"#/practice/" + l.id + "/1"}>Вторая задача</a>
+          <a href={"#/labs/" + lab}>Лабораторная №{lab + 1}</a>
+          <a href={"#/exams/" + l.m}>Проверка модуля</a>
+          <a href={"#/projects/" + projects[k][j]}>Самостоятельный проект</a>
+        </div>
+      </details>
     </>
   );
 }

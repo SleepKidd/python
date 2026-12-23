@@ -1,3 +1,4 @@
+import { explain } from "./pythonHelp";
 import { Trace } from "./Trace";
 import React, { useEffect, useRef, useState } from "react";
 import { EditorView, basicSetup } from "codemirror";
@@ -112,43 +113,16 @@ function codeTheme(dark) {
 const codeDark = codeTheme(true);
 const codeLight = codeTheme(false);
 
-const messages = {
-  SyntaxError: "Проверь скобки, кавычки и двоеточия.",
-  IndentationError: "Внутри блока нужен одинаковый отступ.",
-  TabError: "Не смешивай пробелы и табуляцию в отступах.",
-  ValueError: "Проверь формат значения и преобразования.",
-  TypeError: "Проверь типы аргументов и операнды.",
-  NameError: "Сверь регистр имени и порядок присваиваний.",
-  IndexError: "Индексы начинаются с нуля и заканчиваются перед длиной.",
-  KeyError: "Проверь наличие ключа в словаре.",
-  EOFError: "Добавь строку ввода для каждого input().",
-  ZeroDivisionError: "Отдельно обработай нулевой делитель.",
-  AttributeError: "У объекта нет такого метода или поля.",
-  FileNotFoundError:
-    "Проверь путь и создай необходимый файл в текущем запуске. Файлы временные.",
-  ModuleNotFoundError:
-    "Эта библиотека не доступна во встроенной среде. Проверь имя или запусти код в локальном Python.",
-  RecursionError: "Проверь базовый случай рекурсии и приближение к нему.",
-};
-function explain(error) {
-  const last = error.trimEnd().split("\n").at(-1);
-  return (
-    Object.entries(messages).find(
-      ([name]) => last.startsWith(name + ":") || last === name,
-    )?.[1] || "Начни с последней строки ошибки."
-  );
-}
-
 export default function Editor({
   id = "free",
   initial = 'name = input()\nprint("Привет,", name)',
   task,
   onResult,
-  defaultInput = "Алексей",
+  defaultInput = id === "free" ? "Алексей" : "",
 }) {
   const data = useData();
   const { font } = data;
-  const inputDefault = task?.[2]?.[0] ?? (id === "free" ? defaultInput : "");
+  const inputDefault = task?.[2]?.[0] ?? defaultInput;
   const stdin = data.stdin?.[id] ?? inputDefault;
   const host = useRef(null),
     panel = useRef(null),
@@ -473,13 +447,17 @@ export default function Editor({
       {notice && <p role="status">{notice}</p>}
       <div className="editor-host" ref={host} style={{ fontSize: font }} />
       <label className="editor-input">
-        Ввод · по строке на каждый input()
+        Данные для программы · по одной строке на каждый input()
         <textarea
           disabled={!!status}
           value={stdin}
           onChange={(e) => set("stdin", id, e.target.value)}
         />
       </label>
+      <p className="editor-help">
+        Если в коде нет input(), это поле можно оставить пустым. «Запустить»
+        показывает вывод; «По шагам» показывает, что происходило в программе.
+      </p>
       <div className="row editor-actions">
         <button className="primary" disabled={!!status} onClick={() => run()}>
           <Play />
@@ -544,6 +522,11 @@ export default function Editor({
             </select>
             {i + 1} / {steps.length} · до 300 шагов
           </div>
+          <p>
+            Показаны значения <b>перед</b> выделенной строкой. Перейди к
+            следующему шагу, чтобы увидеть результат предыдущего действия. После
+            окончания блока видны итоговые значения.
+          </p>
           <Trace
             steps={steps}
             index={i}

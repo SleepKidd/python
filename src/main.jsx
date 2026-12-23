@@ -293,6 +293,16 @@ function App() {
           match(m.title) ? m.items : m.items.filter((l) => match(l.title)),
         );
   function content() {
+    if (p === "lesson" && !l)
+      return (
+        <section className="card">
+          <h1>Урок не найден</h1>
+          <p>Проверь ссылку или выбери урок из курса.</p>
+          <a className="primary" href="#/roadmap">
+            Открыть маршрут обучения
+          </a>
+        </section>
+      );
     if (p === "roadmap") return <Roadmap />;
     if (p === "review") return <Review />;
     if (p === "editor")

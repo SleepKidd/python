@@ -11,8 +11,21 @@ for group in "abns":
         assert module.strip() and items, (group,i)
         for j, lesson in enumerate(items):
             loc = f"{group}{i}-{j}"
-            assert len(lesson) == 10, loc
-            title, plain, theory, example, steps, mistake, q, a, quiz, practice = lesson
+            assert len(lesson) == 11, (loc, "Missing beginner metadata")
+            title, plain, theory, example, steps, mistake, q, a, quiz, practice = lesson[:10]
+            if len(lesson) == 11:
+                meta=lesson[10]
+                assert isinstance(meta,dict),loc
+                for field in ("goal","why","analogy","example2","example2Explanation","summary","retry"):
+                    assert isinstance(meta.get(field),str) and meta[field].strip(),(loc,field)
+                assert meta.get("faq"), (loc,"No FAQ")
+                assert meta.get("lines"),(loc,"No line breakdown")
+                if "lines" in meta:
+                    assert len(meta["lines"])==len(example.split("\n")) and all(isinstance(line,str) and line.strip() for line in meta["lines"]),loc
+                if "faq" in meta:
+                    assert all(isinstance(pair,list) and len(pair)==2 and all(isinstance(v,str) and v.strip() for v in pair) for pair in meta["faq"]),loc
+                if group in "ab" and meta.get("example2"):
+                    compile(meta["example2"],loc,"exec")
             assert all(isinstance(s,str) and s.strip() for s in lesson[:8]),loc
             assert len(quiz) >= 3 and len(practice) >= 2,loc
             titles.append(title)
@@ -43,6 +56,7 @@ for m in index:
         payload=json.loads(Path(f"dist/data/{item['id']}.json").read_text())
         assert item["title"]==authored[0] and item["count"]==len(authored[9])
         assert payload[:9]==authored[:9]
+        if len(authored)>10: assert all(payload[10][key]==value for key,value in authored[10].items()),item["id"]
         assert [x[:4] for x in payload[9]]==authored[9]
         if g in "ab":
             assert all(len(t[2])==len(t[4]) for t in payload[9])
