@@ -31,7 +31,7 @@ with sync_playwright() as pw:
     expect(demo.get_by_text("TCP: три сообщения до начала разговора")).to_be_visible()
     expect(demo.locator(".net-timeline li")).to_have_count(5)
     expect(demo.locator(".net-node")).to_have_count(2)
-    expect(demo.locator(".net-step")).to_contain_text("CLOSED")
+    expect(demo.locator(".net-data-grid")).to_contain_text("CLOSED")
     demo.get_by_role("button", name="Следующий шаг").click()
     expect(demo.locator(".net-step")).to_contain_text("SYN")
     expect(demo.locator(".net-direction")).to_contain_text("Клиент")
@@ -73,8 +73,8 @@ with sync_playwright() as pw:
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
     page.goto(base + "#/netref")
     expect(page.locator(".net-catalog")).to_be_visible(timeout=12000)
-    expect(page.locator(".net-catalog")).to_contain_text("TCP")
     page.locator(".net-catalog").locator("summary").click()
+    expect(page.locator(".net-catalog")).to_contain_text("TCP")
     page.locator(".net-catalog").locator("input").fill("TLS")
     expect(page.locator(".net-catalog")).to_contain_text("сертификат")
 
