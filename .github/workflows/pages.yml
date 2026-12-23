@@ -39,6 +39,7 @@ jobs:
           python tests/progress_browser.py
           python tests/glass_browser.py
           python tests/lesson_browser.py
+          python tests/network-demo-browser.py
           SHORT=1 python tests/check.py
       - uses: actions/upload-pages-artifact@v3
         with:

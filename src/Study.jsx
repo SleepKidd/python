@@ -35,6 +35,16 @@ import {
   recoveryCopy,
 } from "./store";
 import { List, names, link } from "./main";
+const NetworkLessonDemo = lazy(() =>
+  import("./NetworkLessonDemo").then((module) => ({
+    default: module.default,
+  })),
+);
+const NetworkDemoCatalog = lazy(() =>
+  import("./NetworkLessonDemo").then((module) => ({
+    default: module.NetworkDemoCatalog,
+  })),
+);
 const Editor = lazy(() => import("./Editor"));
 
 function Quiz({ questions, id, exam = false }) {
@@ -574,6 +584,7 @@ function Lesson({ l, data, practice, sub }) {
               explanations={extra?.lines}
             />
           )}
+          {l.c === "n" && <NetworkLessonDemo id={l.id} />}
           <div className="notice">
             <b>Частая ошибка</b>
             <p>{error}</p>
@@ -899,6 +910,7 @@ function Library({ p }) {
   }, [id]);
   return (
     <>
+      {p === "netref" && <NetworkDemoCatalog />}
       {p === "terms" && (
         <>
           <Glossary />
