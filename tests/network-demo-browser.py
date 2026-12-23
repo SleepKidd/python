@@ -80,7 +80,8 @@ with sync_playwright() as pw:
     page.locator(".net-catalog").locator("summary").click()
     expect(page.locator(".net-catalog")).to_contain_text("TCP")
     page.locator(".net-catalog").locator("input").fill("TLS")
-    expect(page.locator(".net-catalog")).to_contain_text("сертификат")
+    expect(page.locator(".net-catalog .line")).to_have_count(2)
+    expect(page.locator(".net-catalog")).to_contain_text("TLS: проверяем собеседника")
 
     assert not errors, errors[:10]
     print("Interactive TCP/DNS/DHCP/NAT experiments, hints, step controls, filters and mobile view passed.")
