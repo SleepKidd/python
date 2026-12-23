@@ -61,7 +61,8 @@ with sync_playwright() as pw:
     visit("n7-1", width=390, theme="light")
     demo = page.locator(".network-demo")
     demo.locator(".net-param-grid select").nth(1).select_option("missing")
-    expect(demo.locator(".net-timeline")).to_contain_text("NXDOMAIN")
+    demo.locator(".net-timeline li").nth(3).locator("button").click()
+    expect(demo.locator(".net-data-grid")).to_contain_text("NXDOMAIN")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
 
     visit("n7-0", width=820, theme="dark")
