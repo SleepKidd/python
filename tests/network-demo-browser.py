@@ -46,6 +46,7 @@ with sync_playwright() as pw:
     demo.get_by_role("button", name="Сначала").click()
     expect(demo.locator(".net-stage-header")).to_contain_text("Шаг 1 из 5")
     demo.locator(".net-param-grid select").nth(1).select_option("loss")
+    demo.locator(".net-timeline summary").click()
     expect(demo.locator(".net-timeline li")).to_have_count(7)
     expect(demo.locator(".net-timeline")).to_contain_text("Повторяем SYN")
     # Invalid answer -> progressively visible hints -> answer explanation.
@@ -61,6 +62,7 @@ with sync_playwright() as pw:
     visit("n7-1", width=390, theme="light")
     demo = page.locator(".network-demo")
     demo.locator(".net-param-grid select").nth(1).select_option("missing")
+    demo.locator(".net-timeline summary").click()
     demo.locator(".net-timeline li").nth(3).locator("button").click()
     expect(demo.locator(".net-data-grid")).to_contain_text("NXDOMAIN")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
@@ -68,6 +70,7 @@ with sync_playwright() as pw:
     visit("n7-0", width=820, theme="dark")
     demo = page.locator(".network-demo")
     demo.locator(".net-param-grid select").nth(0).select_option("full")
+    demo.locator(".net-timeline summary").click()
     expect(demo.locator(".net-timeline")).to_contain_text("Свободного адреса нет")
 
     visit("n5-2", width=320)
