@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci
-      - run: npm run build
+      - run: npm run build -- --base=/
       - name: Check content and core logic
         run: |
           node --test tests/*.test.*
