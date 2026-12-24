@@ -36,13 +36,14 @@ jobs:
         env:
           ASSET_BASE: /
         run: |
-          python -m pip install playwright
+          python -m pip install playwright pillow
           export CHROME="$(command -v google-chrome)"
           python tests/runtime.py
           python tests/editor_runtime.py
           python tests/network_browser.py
           python tests/progress_browser.py
           python tests/glass_browser.py
+          python tests/background_browser.py
           python tests/lesson_browser.py
           python tests/network-demo-browser.py
           SHORT=1 python tests/check.py

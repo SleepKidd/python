@@ -19,11 +19,58 @@
   --ambient-b: #cbe7e2;
   --ambient-c: #f3f2fa;
 }
-body {
+html {
   background-image:
     radial-gradient(ellipse at 70% -15%, var(--ambient-a), transparent 56%),
     radial-gradient(ellipse at 110% 70%, var(--ambient-b), transparent 48%),
     linear-gradient(155deg, var(--ambient-c), var(--bg) 70%);
+  background-attachment: fixed;
+  background-color: var(--bg);
+}
+body {
+  background: transparent;
+  display: flow-root;
+}
+.shell {
+  min-height: 100vh;
+}
+.course-artwork {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--tone);
+}
+.course-artwork .art-surface {
+  fill: var(--panel-solid);
+}
+.course-artwork .art-label {
+  font:
+    11px "Manrope Variable",
+    sans-serif;
+  fill: currentColor;
+  letter-spacing: 0.04em;
+}
+.course-artwork .art-code {
+  font:
+    13px ui-monospace,
+    Consolas,
+    monospace;
+  fill: currentColor;
+}
+.course-artwork .art-text {
+  fill: var(--dim);
+}
+.course .course-visual {
+  height: auto;
+  aspect-ratio: 520 / 240;
+  min-height: 135px;
+  background: var(--surface-deep);
+}
+@media (max-width: 720px) {
+  .course .course-visual {
+    height: auto;
+    min-height: 130px;
+  }
 }
 .brand-mark {
   color: var(--accent);

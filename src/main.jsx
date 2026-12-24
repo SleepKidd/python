@@ -39,6 +39,7 @@ import "@fontsource-variable/manrope";
 import "./style.css";
 import "./interface.css";
 import "./visual.css";
+import CourseArtwork from "./CourseArtwork.jsx";
 import { Art, Python } from "./Art";
 import {
   modules,
@@ -249,37 +250,7 @@ function Dashboard() {
                 <ArrowUpRight />
               </div>
               <div className={"course-visual visual-" + c} aria-hidden="true">
-                {c === "p" ? (
-                  <div className="mini-code">
-                    <span className="mini-dots">● ● ●</span>
-                    <code>
-                      <span>def</span> learn():
-                      <br />
-                      &nbsp; curiosity = <b>True</b>
-                      <br />
-                      &nbsp; <span>return</span> "Новые возможности"
-                    </code>
-                  </div>
-                ) : c === "n" ? (
-                  <div className="mini-network">
-                    <i />
-                    <i />
-                    <i />
-                    <span className="network-core">
-                      <Network />
-                    </span>
-                    <i />
-                    <i />
-                    <i />
-                  </div>
-                ) : (
-                  <div className="mini-security">
-                    <span />
-                    <span />
-                    <ShieldCheck />
-                    <small>Думай. Проверяй. Защищай.</small>
-                  </div>
-                )}
+                <CourseArtwork course={c} />
               </div>
               <h3>{names[c]}</h3>
               <p className="course-meta">
