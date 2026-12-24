@@ -30,6 +30,8 @@ jobs:
           node --test tests/*.test.*
           python tests/content.py
       - name: Check browser Python
+        env:
+          ASSET_BASE: /
         run: |
           python -m pip install playwright
           export CHROME="$(command -v google-chrome)"

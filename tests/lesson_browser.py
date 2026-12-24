@@ -22,7 +22,7 @@ with sync_playwright() as pw:
     icon=page.locator('link[rel="icon"]')
     expect(icon).to_have_attribute('type','image/svg+xml')
     url=icon.evaluate('(el)=>el.href')
-    assert url.endswith('/python/favicon.svg'),url
+    assert url.endswith(os.getenv('ASSET_BASE', '/python/').rstrip('/') + '/favicon.svg'),url
     response=page.request.get(url)
     assert response.ok and 'image/svg+xml' in response.headers['content-type'],response.status
     assert '<svg' in response.text()
