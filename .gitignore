@@ -1,6 +1,10 @@
 node_modules
 dist
+dist-auth-test
 public/data
 public/py
 src/catalog.json
 __pycache__
+.env
+.env.local
+.env.*.local

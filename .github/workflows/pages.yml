@@ -25,6 +25,9 @@ jobs:
           python-version: '3.12'
       - run: npm ci
       - run: npm run build -- --base=/
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - name: Check content and core logic
         run: |
           node --test tests/*.test.*
@@ -43,6 +46,8 @@ jobs:
           python tests/lesson_browser.py
           python tests/network-demo-browser.py
           SHORT=1 python tests/check.py
+          VITE_SUPABASE_URL=https://accounts-test.invalid VITE_SUPABASE_PUBLISHABLE_KEY=test-publishable-key node node_modules/vite/bin/vite.js build --base=/ --outDir dist-auth-test
+          python tests/account_browser.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

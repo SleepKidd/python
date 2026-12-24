@@ -1,4 +1,9 @@
 /* Kontur Glass — semantic materials, consistent contrast and lightweight gradients. */
+.account-panel { max-width: 760px; }
+.account-form { display: grid; gap: 16px; max-width: 440px; }
+.account-form label { display: grid; gap: 8px; }
+.account-form input { width: 100%; min-width: 0; }
+.account-actions { flex-wrap: wrap; }
 :root {
   font:
     15px "Manrope Variable",

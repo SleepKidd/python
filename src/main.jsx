@@ -51,6 +51,7 @@ import {
   storageWarning,
 } from "./store";
 import Study from "./Study";
+import Account, { AccountStatus } from "./Account.jsx";
 import { Roadmap, Review } from "./Learning";
 const NetworkLab = lazy(() => import("./Network")),
   Flow = lazy(() => import("./Flow")),
@@ -78,6 +79,7 @@ const pages = {
   terms: ["Словарь", BookText],
   faq: ["Частые вопросы", MessageCircleQuestion],
   settings: ["Настройки", Settings],
+  account: ["Аккаунт", UserRound],
 };
 const groups = {
   p: "Курсы",
@@ -293,6 +295,7 @@ function App() {
           match(m.title) ? m.items : m.items.filter((l) => match(l.title)),
         );
   function content() {
+    if (p === "account") return <Account />;
     if (p === "lesson" && !l)
       return (
         <section className="card">
@@ -377,14 +380,15 @@ function App() {
           </button>
           <a
             className="avatar"
-            href="#/progress"
+            href="#/account"
             title="Профиль"
-            aria-label="Мой прогресс"
+            aria-label="Мой аккаунт"
           >
             <UserRound />
           </a>
         </header>
         <main key={hash}>
+          <AccountStatus />
           {storageWarning && (
             <div className="notice" role="alert">
               {storageWarning} <a href="#/settings">Настройки</a>
