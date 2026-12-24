@@ -38,6 +38,7 @@ import {
 import "@fontsource-variable/manrope";
 import "./style.css";
 import "./interface.css";
+import "./visual.css";
 import { Art, Python } from "./Art";
 import {
   modules,
@@ -151,6 +152,12 @@ function Dashboard() {
       </div>
       <div className="hero">
         <Art />
+        <div className="hero-signal" aria-hidden="true">
+          <span className="signal-orbit" />
+          <span className="signal-chip">
+            <CodeXml /> учись · создавай · исследуй
+          </span>
+        </div>
         <div className="intro">
           <div className="eyebrow">
             <span className="dot" />{" "}
@@ -240,6 +247,39 @@ function Dashboard() {
                   <Icon size={29} />
                 </div>
                 <ArrowUpRight />
+              </div>
+              <div className={"course-visual visual-" + c} aria-hidden="true">
+                {c === "p" ? (
+                  <div className="mini-code">
+                    <span className="mini-dots">● ● ●</span>
+                    <code>
+                      <span>def</span> learn():
+                      <br />
+                      &nbsp; curiosity = <b>True</b>
+                      <br />
+                      &nbsp; <span>return</span> "Новые возможности"
+                    </code>
+                  </div>
+                ) : c === "n" ? (
+                  <div className="mini-network">
+                    <i />
+                    <i />
+                    <i />
+                    <span className="network-core">
+                      <Network />
+                    </span>
+                    <i />
+                    <i />
+                    <i />
+                  </div>
+                ) : (
+                  <div className="mini-security">
+                    <span />
+                    <span />
+                    <ShieldCheck />
+                    <small>Думай. Проверяй. Защищай.</small>
+                  </div>
+                )}
               </div>
               <h3>{names[c]}</h3>
               <p className="course-meta">
