@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/manrope";
 import "./style.css";
+import "./interface.css";
 import { Art, Python } from "./Art";
 import {
   modules,
@@ -135,7 +136,10 @@ function Dashboard() {
   return (
     <>
       <div className="row spread dashboard-heading">
-        <h1>Обзор обучения</h1>
+        <div>
+          <span className="page-kicker">Твоя учебная платформа</span>
+          <h1>Обзор обучения</h1>
+        </div>
         <span className="row muted">
           <CalendarDays />
           {new Date().toLocaleDateString("ru", {
@@ -182,6 +186,41 @@ function Dashboard() {
             />
           </div>
         </div>
+      </div>
+      <div className="learning-guide" aria-label="Как учиться в Контуре">
+        {[
+          [
+            "01",
+            "Разберись в теме",
+            "Короткие уроки и наглядные примеры",
+            "roadmap",
+            BookOpen,
+          ],
+          [
+            "02",
+            "Попробуй сам",
+            "Задания, код и интерактивные инструменты",
+            "practice",
+            CodeXml,
+          ],
+          [
+            "03",
+            "Закрепи знания",
+            "Вернись к материалу и проверь себя",
+            "review",
+            SquareCheckBig,
+          ],
+        ].map(([step, title, description, route, Icon]) => (
+          <a className="guide-step" href={"#/" + route} key={step}>
+            <span className="guide-number">{step}</span>
+            <Icon aria-hidden="true" />
+            <span>
+              <strong>{title}</strong>
+              <small>{description}</small>
+            </span>
+            <ChevronRight aria-hidden="true" />
+          </a>
+        ))}
       </div>
       <div className="spread row">
         <h2>Мои курсы</h2>
@@ -327,6 +366,16 @@ function App() {
   }
   return (
     <div className={open ? "shell open" : "shell"}>
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById("main-content")?.focus();
+        }}
+      >
+        Перейти к содержимому
+      </a>
       {open && <div className="shade mobile" onClick={() => B(false)} />}
       <aside>
         <a className="brand" href="#/home">
@@ -345,7 +394,7 @@ function App() {
                 href={"#/" + k}
               >
                 <Icon />
-                {t}
+                <span className="nav-label">{t}</span>
               </a>
             </React.Fragment>
           ))}
@@ -356,6 +405,8 @@ function App() {
         <header>
           <button
             title="Меню"
+            aria-label="Меню разделов"
+            aria-expanded={open}
             aria-controls="platform-navigation"
             onClick={() => B(!open)}
           >
@@ -366,6 +417,9 @@ function App() {
             <ChevronRight />
             <a href={"#/" + active}>{pages[active][0]}</a>
           </div>
+          <span className="mobile-page-title">
+            {l ? "Урок" : pages[active][0]}
+          </span>
           <span className="grow" />
           <button className="search" onClick={() => Q("")} title="Поиск">
             <Search />
@@ -387,7 +441,7 @@ function App() {
             <UserRound />
           </a>
         </header>
-        <main key={hash}>
+        <main key={hash} id="main-content" tabIndex={-1}>
           <AccountStatus />
           {storageWarning && (
             <div className="notice" role="alert">
@@ -406,6 +460,23 @@ function App() {
           </Suspense>
         </main>
       </div>
+      <nav className="mobile-dock" aria-label="Быстрые переходы">
+        {[
+          ["home", "Главная", LayoutDashboard],
+          ["roadmap", "Учиться", BookOpen],
+          ["practice", "Практика", CodeXml],
+          ["account", "Аккаунт", UserRound],
+        ].map(([route, title, Icon]) => (
+          <a
+            key={route}
+            href={"#/" + route}
+            aria-current={page === route ? "page" : undefined}
+          >
+            <Icon aria-hidden="true" />
+            <span>{title}</span>
+          </a>
+        ))}
+      </nav>
       {query !== null && (
         <div className="shade" onClick={() => Q(null)}>
           <div
@@ -434,12 +505,31 @@ function App() {
                 if (e.target.closest("a")) Q(null);
               }}
             >
-              {searchPages.map(([k, [t]]) => (
+              {!query.trim() && (
+                <p className="search-hint">
+                  Найди нужную тему или выбери раздел. Например: «циклы» или
+                  «IP».
+                </p>
+              )}
+              {searchPages.length > 0 && (
+                <p className="search-group">Разделы</p>
+              )}
+              {(query.trim()
+                ? searchPages
+                : searchPages.filter(([k]) =>
+                    ["roadmap", "practice", "editor", "account"].includes(k),
+                  )
+              ).map(([k, [t]]) => (
                 <a className="line" href={"#/" + k} key={k}>
                   {t}
                 </a>
               ))}
-              <List items={searchLessons} />
+              {query.trim() && searchLessons.length > 0 && (
+                <>
+                  <p className="search-group">Уроки · {searchLessons.length}</p>
+                  <List items={searchLessons} />
+                </>
+              )}
               {searchPages.length === 0 && searchLessons.length === 0 && (
                 <p className="muted" role="status">
                   Ничего не найдено

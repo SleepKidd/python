@@ -22,7 +22,7 @@ base = os.getenv('BASE_URL', f'http://127.0.0.1:{server.server_port}/python/')
 routes = [
     'home', 'progress', 'stars', 'roadmap', 'review', 'p', 'n', 's',
     'practice', 'labs', 'editor', 'flow', 'network', 'exams', 'projects',
-    'interview', 'ref', 'netref', 'terms', 'faq', 'settings',
+    'interview', 'ref', 'netref', 'terms', 'faq', 'settings', 'account',
     'lesson/a0-0', 'practice/a0-0/0', 'exams/a0', 'labs/0', 'projects/0',
 ]
 
@@ -67,6 +67,14 @@ with sync_playwright() as pw:
         # Mobile navigation and accessible search.
         p.set_viewport_size({'width': 390, 'height': 844})
         visit('home')
+        dock = p.get_by_role('navigation', name='Быстрые переходы')
+        expect(dock).to_be_visible()
+        dock.get_by_role('link', name='Аккаунт', exact=True).click()
+        expect(p.locator('main h1')).to_have_text('Аккаунт')
+        p.get_by_role('button', name='Создать аккаунт', exact=True).click()
+        assert p.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
+        dock.get_by_role('link', name='Главная', exact=True).click()
+        expect(p.get_by_label('Как учиться в Контуре')).to_be_visible()
         p.get_by_title('Меню').click()
         p.get_by_role('navigation', name='Разделы платформы').get_by_text('Python', exact=True).click()
         expect(p.locator('main h1')).to_contain_text('Python')
