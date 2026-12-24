@@ -1,0 +1,31 @@
+name: Cloud health check
+on:
+  schedule:
+    - cron: '23 2,8,14,20 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cloud-health.yml'
+      - 'scripts/check-cloud.mjs'
+      - 'src/accountConfig.js'
+      - 'supabase/migrations/202612240002_health_check.sql'
+permissions:
+  contents: read
+concurrency:
+  group: cloud-health
+  cancel-in-progress: false
+jobs:
+  check:
+    # Standard Ubuntu runners are free for this public repository.
+    # Do not silently start consuming private-repository runner minutes.
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check HTTPS, database, Auth and access restrictions
+        run: node scripts/check-cloud.mjs
