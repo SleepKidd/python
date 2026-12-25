@@ -1,3 +1,4 @@
+import RuntimeScene from "./RuntimeScene.jsx";
 import { explain } from "./pythonHelp";
 import { Trace } from "./Trace";
 import React, { useEffect, useRef, useState } from "react";
@@ -224,6 +225,13 @@ export default function Editor({
     A(false);
   }, [auto, i, speed, steps]);
 
+  useEffect(() => {
+    const pause = () => {
+      if (document.hidden) A(false);
+    };
+    document.addEventListener("visibilitychange", pause);
+    return () => document.removeEventListener("visibilitychange", pause);
+  }, []);
   async function toggleFullscreen() {
     Notice("");
     try {
@@ -527,6 +535,15 @@ export default function Editor({
             следующему шагу, чтобы увидеть результат предыдущего действия. После
             окончания блока видны итоговые значения.
           </p>
+          <RuntimeScene
+            steps={steps}
+            index={i}
+            source={traceSource}
+            jump={(j) => {
+              A(false);
+              J(j);
+            }}
+          />
           <Trace
             steps={steps}
             index={i}

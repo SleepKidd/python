@@ -515,6 +515,7 @@ function Lesson({ l, data, practice, sub }) {
             </div>
             {deep && <p className="theory-text">{theory}</p>}
           </section>
+          {l.c === "n" && <NetworkLessonDemo id={l.id} />}
           <h2 id="Пример">Разбор на примере</h2>
           <LessonDemo id={l.id} />
           {l.c === "p" ? (
@@ -561,10 +562,12 @@ function Lesson({ l, data, practice, sub }) {
                 </details>
               )}
               <p className="lesson-guide">
-                Редактор ниже запускает настоящий Python. Нажми «Запустить»,
-                чтобы увидеть результат, или «По шагам», чтобы проследить
-                изменения значений.
+                Редактор ниже запускает настоящий Python. Нажми «По шагам»,
+                чтобы открыть панель памяти, путь выполнения цикла и вывод на
+                каждом шаге. Нажми «Запустить», чтобы увидеть результат, или «По
+                шагам», чтобы проследить изменения значений.
               </p>
+              <div id="python-process" className="python-process-target" />
               <Editor
                 id={"example" + l.id}
                 initial={example}
@@ -590,7 +593,7 @@ function Lesson({ l, data, practice, sub }) {
               explanations={extra?.lines}
             />
           )}
-          {l.c === "n" && <NetworkLessonDemo id={l.id} />}
+
           <div className="notice">
             <b>Частая ошибка</b>
             <p>{error}</p>

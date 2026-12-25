@@ -157,6 +157,7 @@ function Diagram({ nodes, steps, step, packetRef }) {
             }}
           >
             <Package size={16} strokeWidth={2} />
+            <span className="packet-label">{step.packet || "Данные"}</span>
           </div>
         )}
       </div>
@@ -309,6 +310,7 @@ function Player({ model }) {
     [mode, setMode] = useState("ready"),
     [speed, setSpeed] = useState(1);
   const current = steps[index] ?? steps[0];
+  const scrubRef = useRef(null);
   const packetRef = useRef(null),
     elapsed = useRef(0.36);
   const positions = useMemo(() => diagramPositions(model.nodes), [model.nodes]);
@@ -321,6 +323,8 @@ function Player({ model }) {
     const [x, y] = packetPosition(from, to, elapsed.current);
     packetRef.current.style.left = x + "%";
     packetRef.current.style.top = y + "%";
+    if (scrubRef.current)
+      scrubRef.current.value = String(Math.round(elapsed.current * 100));
   };
   useLayoutEffect(paint, [index, mode, result]);
   useEffect(() => {
@@ -346,6 +350,14 @@ function Player({ model }) {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [playing, index, speed, result]);
+  useEffect(() => {
+    const pause = () => {
+      if (document.hidden)
+        setMode((mode) => (mode === "playing" ? "paused" : mode));
+    };
+    document.addEventListener("visibilitychange", pause);
+    return () => document.removeEventListener("visibilitychange", pause);
+  }, []);
   function seek(i) {
     elapsed.current = 0.36;
     setMode("ready");
@@ -445,6 +457,25 @@ function Player({ model }) {
           step={current}
           packetRef={packetRef}
         />
+        {current.from && current.to && current.from !== current.to && (
+          <label className="packet-scrubber">
+            Положение пакета на текущем переходе
+            <input
+              ref={scrubRef}
+              type="range"
+              min="0"
+              max="100"
+              defaultValue="36"
+              aria-label="Положение пакета"
+              onChange={(event) => {
+                elapsed.current = Number(event.target.value) / 100;
+                setMode("paused");
+                paint();
+              }}
+            />
+            <span>От отправителя к получателю · можно перемещать вручную</span>
+          </label>
+        )}
         <div
           className="net-controls"
           role="group"

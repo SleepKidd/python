@@ -6,7 +6,15 @@ export const RUN_TIMEOUT = 8_000;
 function validStep(step) {
   return (
     Array.isArray(step) &&
-    step.length === 4 &&
+    (step.length === 4 ||
+      (step.length === 5 &&
+        step[4] !== null &&
+        typeof step[4] === "object" &&
+        !Array.isArray(step[4]) &&
+        Number.isInteger(step[4].frameId) &&
+        step[4].frameId > 0 &&
+        typeof step[4].scope === "string" &&
+        step[4].scope.length <= 128)) &&
     Number.isInteger(step[0]) &&
     step[0] >= 0 &&
     step[1] !== null &&

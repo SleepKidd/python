@@ -102,6 +102,17 @@ export default function LessonVisual({ title, course, data }) {
           ))}
         </div>
       )}
+      {course === "p" && (
+        <button
+          className="primary"
+          type="button"
+          onClick={() =>
+            document.getElementById("python-process")?.scrollIntoView()
+          }
+        >
+          <Play /> К живому выполнению Python
+        </button>
+      )}
       <p className="concept-footnote">
         {course === "p"
           ? "Обзор строк исходного примера, а не трасса исполнения: цикл может повторять строки, а условие — пропускать их. Настоящее выполнение доступно в редакторе ниже."

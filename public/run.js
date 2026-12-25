@@ -38,6 +38,7 @@ self.onmessage = async ({ data }) => {
 import sys,io,contextlib,json,traceback,tempfile,os,reprlib,itertools
 def run():
     steps=[]
+    frame_ids={}
     class Console(io.StringIO):
         def write(self,s):
             if self.tell()+len(s)>64000: raise ValueError("Слишком большой вывод (лимит 64 000 символов)")
@@ -58,7 +59,8 @@ def run():
                         vals[k]=preview.repr(v)[:90]
                     except Exception:
                         vals[k]='<значение не удалось показать>'
-            steps.append([frame.f_lineno,vals,output.getvalue()[-400:],event])
+            if frame not in frame_ids: frame_ids[frame]=len(frame_ids)+1
+            steps.append([frame.f_lineno,vals,output.getvalue()[-400:],event,dict(frameId=frame_ids[frame],scope=frame.f_code.co_name[:128])])
         return tick
     old=sys.stdin
     old_trace=sys.gettrace()

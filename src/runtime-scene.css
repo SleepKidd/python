@@ -1,0 +1,192 @@
+.runtime-scene {
+  margin: 18px 0;
+  padding: clamp(14px, 2vw, 24px);
+  border: 1px solid var(--edge-strong);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 100% 0%, var(--tint), transparent 65%),
+    var(--surface-deep);
+}
+.runtime-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--dim);
+}
+.runtime-caption > span:first-child {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+}
+.runtime-caption svg {
+  width: 17px;
+}
+.runtime-instruction {
+  display: grid;
+  gap: 8px;
+  padding: 18px 0;
+}
+.runtime-instruction > span {
+  font-size: 12px;
+  color: var(--dim);
+}
+.runtime-instruction code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    14px/1.6 ui-monospace,
+    monospace;
+}
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 10px;
+}
+.memory-cell {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--glass-fill);
+}
+.memory-changed {
+  border-color: var(--accent);
+  animation: memory-arrive 0.4s ease both;
+}
+.memory-label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+}
+.memory-label strong {
+  font:
+    14px ui-monospace,
+    monospace;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.memory-label small {
+  font-size: 10px;
+  color: var(--dim);
+}
+.memory-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 18px;
+}
+.memory-value code,
+.memory-value del {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.memory-value del {
+  font-size: 12px;
+  color: var(--subtle);
+}
+.memory-value svg {
+  width: 17px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.runtime-note {
+  font-size: 11px;
+  color: var(--dim);
+  line-height: 1.7;
+}
+.runtime-loop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  border: 1px dashed var(--accent);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 14px;
+  color: var(--accent);
+}
+.runtime-loop > svg {
+  width: 18px;
+}
+.runtime-loop span {
+  font-size: 12px;
+  font-weight: 700;
+}
+.runtime-loop small {
+  width: 100%;
+  color: var(--dim);
+  font-size: 10px;
+}
+.runtime-tape {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 2px 14px;
+  scrollbar-width: thin;
+}
+.runtime-tape button {
+  flex: 0 0 58px;
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 10px;
+  font-size: 10px;
+}
+.runtime-tape button small {
+  color: var(--subtle);
+}
+.runtime-tape button.active {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.runtime-output {
+  padding: 14px;
+  background: var(--code-bg);
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+}
+.runtime-output > strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--dim);
+}
+.runtime-output svg {
+  width: 16px;
+}
+.runtime-output pre {
+  margin-bottom: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@keyframes memory-arrive {
+  from {
+    opacity: 0.5;
+    transform: translateY(6px);
+    box-shadow: 0 0 0 3px var(--tint);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    box-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .memory-changed {
+    animation: none;
+  }
+}
+.still .memory-changed {
+  animation: none;
+}
