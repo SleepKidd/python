@@ -1,3 +1,4 @@
+import LessonVisual, { TaskJourney } from "./LessonVisual.jsx";
 import { bugs } from "../content/debug";
 import { Scenario } from "./Trace";
 import Path from "./Path";
@@ -192,7 +193,8 @@ function Task({ l, data, index }) {
             : "Разминка"}{" "}
         {state.solved[id] ? "✓" : ""}
       </h3>
-      <p>{desc}</p>
+      <TaskJourney solved={!!state.solved[id]} />
+      <p className="task-description">{desc}</p>
       {l.c === "p" ? (
         <>
           <div className="grid pair">
@@ -415,8 +417,11 @@ function Lesson({ l, data, practice, sub }) {
   const jump = (k) => document.getElementById(k)?.scrollIntoView();
 
   return (
-    <article>
+    <article className={"learning-article subject-" + l.c}>
       <div className="lesson-heading">
+        <span className="lesson-kicker">
+          {practice ? "Мастерская решений" : "Исследуй · разбирайся · пробуй"}
+        </span>
         <div className="row spread">
           <a className="sub" href={"#/" + l.c}>
             {m.title} · {i + 1} / {items.length}
@@ -482,6 +487,7 @@ function Lesson({ l, data, practice, sub }) {
                 <p>{extra.why}</p>
               </>
             )}
+            <LessonVisual title={title} course={l.c} />
             <h3>Простыми словами</h3>
             <p>{plain}</p>
             {extra?.analogy && (
