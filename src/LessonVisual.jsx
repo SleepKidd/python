@@ -107,7 +107,7 @@ export default function LessonVisual({ title, course, data }) {
           className="primary"
           type="button"
           onClick={() =>
-            document.getElementById("python-process")?.scrollIntoView()
+            document.getElementById("python-inline")?.scrollIntoView()
           }
         >
           <Play /> К живому выполнению Python

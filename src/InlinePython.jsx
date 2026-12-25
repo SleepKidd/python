@@ -115,7 +115,7 @@ export default function InlinePython({ data }) {
     setIndex(value);
   };
   return (
-    <section className="card inline-python" aria-label="Живой Python в уроке">
+    <section id="python-inline" className="card inline-python" aria-label="Живой Python в уроке">
       <span className="lesson-kicker">Измени данные → запусти → наблюдай</span>
       <h3>Лаборатория этого урока</h3>
       <p>
