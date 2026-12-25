@@ -58,3 +58,10 @@
   touch-action: manipulation;
   min-height: 44px;
 }
+/* A wrapped toolbar can occupy most of a small phone's usable viewport.
+   Let it scroll with the lesson instead of covering the event tape. */
+@media (max-width: 360px), (max-height: 600px) {
+  .inline-python .inline-controls {
+    position: static;
+  }
+}

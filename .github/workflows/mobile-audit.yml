@@ -35,6 +35,7 @@ jobs:
         run: |
           export CHROME="$(command -v google-chrome)"
           python tests/mobile_all_lessons.py
+          python tests/mobile_geometry.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

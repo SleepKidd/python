@@ -46,6 +46,8 @@ jobs:
           python tests/structures_browser.py
           python tests/playback_regression.py
           BROWSER_ENGINE=webkit python tests/playback_regression.py
+          python tests/mobile_geometry.py
+          BROWSER_ENGINE=webkit python tests/mobile_geometry.py
           python tests/network_browser.py
           python tests/progress_browser.py
           python tests/glass_browser.py
