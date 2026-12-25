@@ -608,3 +608,4 @@
   animation: none;
   background-position: center;
 }
+.learning-article [id], .lesson-visual { scroll-margin-top: 100px; }
