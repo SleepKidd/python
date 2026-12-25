@@ -463,6 +463,10 @@ function StepSequence({ model }) {
           </React.Fragment>
         ))}
       </div>
+      <div className="scenario-current" role="status">
+        <strong>Текущий шаг {step + 1}</strong>
+        <p>{model.items[step]}</p>
+      </div>
       <div className="row">
         <button onClick={() => setStep((s) => s - 1)} disabled={step === 0}>
           Назад

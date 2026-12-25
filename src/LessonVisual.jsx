@@ -220,9 +220,14 @@ export default function LessonVisual({ title, course, data }) {
         <div>
           <strong>
             {alternate
-              ? "Смысл второго примера"
+              ? "Строка " + frame.number + " второго примера"
               : "Пояснение к строке " + frame.number}
           </strong>
+          {alternate && (
+            <pre className="selected-example-line">
+              {frame.source || "Пустая строка"}
+            </pre>
+          )}
           <p>{explanation}</p>
         </div>
       </div>

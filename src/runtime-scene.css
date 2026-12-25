@@ -190,3 +190,28 @@
 .still .memory-changed {
   animation: none;
 }
+.runtime-step-summary {
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  background: var(--tint);
+  color: var(--dim);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.runtime-output.output-updated {
+  border-color: var(--green);
+}
+.output-change-label {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--green);
+}
+.scenario-current {
+  padding: 16px;
+  border-left: 3px solid var(--accent);
+  background: var(--tint);
+  border-radius: 0 12px 12px 0;
+  margin: 15px 0;
+}

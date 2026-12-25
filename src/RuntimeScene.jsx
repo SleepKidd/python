@@ -22,6 +22,22 @@ export default function RuntimeScene({ steps, index, source, jump }) {
         event[3] === "line" &&
         (!frame[4] || event[4]?.frameId === frame[4].frameId),
     ).length;
+  const outputChanged = previous && frame[2] !== previous[2];
+  const changedNames = values
+    .filter(([name, value]) => !sameFrame || previous[1][name] !== value)
+    .map(([name]) => name);
+  const finished = frame[3] === "return" && frame[4]?.scope === "<module>";
+  const outputPanel = (
+    <div
+      className={"runtime-output" + (outputChanged ? " output-updated" : "")}
+    >
+      <strong>
+        <Terminal size={16} /> Вывод к этому шагу{" "}
+        {outputChanged && <span className="output-change-label">обновлён</span>}
+      </strong>
+      <pre>{frame[2] || "Пока нет вывода"}</pre>
+    </div>
+  );
   const loop = /^\s*(for|while)\b/.test(lines[frame[0] - 1] || "");
   return (
     <section className="runtime-scene" aria-label="Реальное состояние Python">
@@ -39,13 +55,37 @@ export default function RuntimeScene({ steps, index, source, jump }) {
       <div className="runtime-instruction">
         <span>
           {frame[3] === "return"
-            ? "Выход из блока"
+            ? finished
+              ? frame[4]?.exception
+                ? "Программа остановилась с ошибкой"
+                : "Программа завершена"
+              : "Выход из блока"
             : frame[3] === "call"
               ? "Вход в функцию " + frame[4]?.scope
               : "Перед выполнением строки " + frame[0]}
         </span>
-        <code>{lines[frame[0] - 1]}</code>
+        <code>
+          {finished
+            ? "Все события этого запуска просмотрены"
+            : lines[frame[0] - 1]}
+        </code>
       </div>
+      <div className="runtime-step-summary" role="status">
+        {outputChanged
+          ? "На этом шаге появился новый вывод."
+          : changedNames.length
+            ? "В текущем кадре изменились или появились: " +
+              changedNames.join(", ") +
+              "."
+            : finished
+              ? "Итог запуска. Сравни вывод с предыдущим шагом."
+              : frame[3] === "call"
+                ? "Создан новый кадр вызова."
+                : index === 0
+                  ? "Начальное состояние, до выполнения первой строки."
+                  : "Переход к следующему событию. Значения и вывод пока не изменились."}
+      </div>
+      {!values.length && outputPanel}
       {loop && (
         <div className="runtime-loop">
           <Repeat2 />
@@ -91,7 +131,8 @@ export default function RuntimeScene({ steps, index, source, jump }) {
         })}
         {!values.length && (
           <p className="muted">
-            На этом шаге ещё нет отображаемых локальных значений.
+            В текущем кадре нет отображаемых переменных. Для примеров с print()
+            результат виден в блоке вывода выше.
           </p>
         )}
       </div>
@@ -127,12 +168,7 @@ export default function RuntimeScene({ steps, index, source, jump }) {
             ),
         )}
       </div>
-      <div className="runtime-output">
-        <strong>
-          <Terminal /> Вывод к этому шагу
-        </strong>
-        <pre>{frame[2] || "Пока нет вывода"}</pre>
-      </div>
+      {!!values.length && outputPanel}
     </section>
   );
 }

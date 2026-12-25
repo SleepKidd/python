@@ -37,12 +37,15 @@ jobs:
           ASSET_BASE: /
         run: |
           python -m pip install playwright pillow
+          python -m playwright install --with-deps webkit
           export CHROME="$(command -v google-chrome)"
           python tests/runtime.py
           python tests/editor_runtime.py
           python tests/process_browser.py
           python tests/inline_python_browser.py
           python tests/structures_browser.py
+          python tests/playback_regression.py
+          BROWSER_ENGINE=webkit python tests/playback_regression.py
           python tests/network_browser.py
           python tests/progress_browser.py
           python tests/glass_browser.py

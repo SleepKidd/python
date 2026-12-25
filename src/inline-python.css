@@ -43,3 +43,18 @@
 .inline-python .runtime-scene {
   margin-bottom: 0;
 }
+.inline-python .inline-controls {
+  position: sticky;
+  top: 82px;
+  z-index: 3;
+  padding: 10px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 14px;
+  background: var(--side);
+  backdrop-filter: blur(16px);
+}
+.inline-controls button,
+.runtime-tape button {
+  touch-action: manipulation;
+  min-height: 44px;
+}

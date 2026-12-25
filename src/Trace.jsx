@@ -86,7 +86,12 @@ export function Scenario({ example, steps, explanations }) {
           </React.Fragment>
         ))}
       </div>
-      {authored && <p aria-live="polite">{explanations[i]}</p>}
+      <div className="scenario-current" role="status">
+        <strong>
+          Шаг {i + 1}: {chain[i]}
+        </strong>
+        <p>{authored ? explanations[i] : steps}</p>
+      </div>
       <div className="row">
         <button onClick={() => I(Math.max(0, i - 1))} disabled={!i}>
           Назад

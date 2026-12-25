@@ -72,7 +72,7 @@ export default function InlinePython({ data }) {
               (result.steps.length >= 300
                 ? "Показаны первые 300 событий выполнения."
                 : result.steps.length
-                  ? "Запуск завершён. Воспроизводим реальные шаги."
+                  ? "Пример рассчитан."
                   : "Нет отображаемых шагов."),
           );
         },
@@ -100,7 +100,10 @@ export default function InlinePython({ data }) {
       setPlaying(false);
       return;
     }
-    const timer = setTimeout(() => setIndex((current) => current + 1), speed);
+    const timer = setTimeout(
+      () => setIndex((current) => Math.min(current + 1, steps.length - 1)),
+      speed,
+    );
     return () => clearTimeout(timer);
   }, [playing, index, steps.length, speed]);
   useEffect(() => {
@@ -282,7 +285,19 @@ export default function InlinePython({ data }) {
         )}
       </div>
       <p role="status" className="inline-status">
-        {message}
+        {message}{" "}
+        {!!steps.length && (
+          <span>
+            {" "}
+            ·{" "}
+            {index === steps.length - 1
+              ? "Конец воспроизведения"
+              : playing
+                ? "Воспроизведение"
+                : "Пауза"}{" "}
+            · Шаг {index + 1} из {steps.length}
+          </span>
+        )}
       </p>
       {!!steps.length && (
         <RuntimeScene
