@@ -130,7 +130,7 @@ export default function Editor({
     view = useRef(null);
   const [session] = useState(() =>
     createWorkerSession({
-      openWorker: () => new Worker(import.meta.env.BASE_URL + "run.js"),
+      openWorker: () => new Worker(import.meta.env.BASE_URL + "run.js?v=trace-frames-2"),
     }),
   );
   const [editable] = useState(() => new Compartment());
