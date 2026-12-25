@@ -1,0 +1,45 @@
+.inline-python {
+  border-color: var(--edge-strong);
+  background:
+    radial-gradient(ellipse at 100% 0%, var(--tint), transparent 65%),
+    var(--glass-fill);
+}
+.inline-python > h3 {
+  margin-top: 0;
+  font-size: 25px;
+}
+.inline-python > p {
+  max-width: 80ch;
+  line-height: 1.75;
+}
+.inline-parameters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 12px;
+  margin-block: 18px;
+}
+.inline-parameters label,
+.inline-stdin {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.inline-parameters input {
+  width: 100%;
+  background: var(--surface-deep);
+  font-family: ui-monospace, monospace;
+}
+.inline-stdin textarea {
+  width: 100%;
+}
+.inline-controls {
+  margin-top: 18px;
+}
+.inline-status {
+  color: var(--dim);
+  font-size: 12px;
+}
+.inline-python .runtime-scene {
+  margin-bottom: 0;
+}

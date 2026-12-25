@@ -311,6 +311,7 @@ function Player({ model }) {
     [speed, setSpeed] = useState(1);
   const current = steps[index] ?? steps[0];
   const scrubRef = useRef(null);
+  const started = useRef(false);
   const packetRef = useRef(null),
     elapsed = useRef(0.36);
   const positions = useMemo(() => diagramPositions(model.nodes), [model.nodes]);
@@ -370,8 +371,13 @@ function Player({ model }) {
   function change(id, value) {
     setValues((v) => ({ ...v, [id]: value }));
     seek(0);
+    if (started.current) {
+      elapsed.current = 0;
+      setMode("playing");
+    }
   }
   function start() {
+    started.current = true;
     if (mode === "paused") {
       setMode("playing");
       return;
@@ -399,6 +405,10 @@ function Player({ model }) {
         </div>
       </div>
       <p>{model.why}</p>
+      <p className="muted">
+        Запусти опыт одной кнопкой. После запуска изменение условий
+        автоматически пересчитывает и воспроизводит обмен.
+      </p>
       <p className="net-analogy">
         <strong>Представь: </strong>
         {model.analogy}
@@ -451,31 +461,6 @@ function Player({ model }) {
           value={index + 1}
           max={steps.length}
         />
-        <Diagram
-          nodes={model.nodes}
-          steps={steps}
-          step={current}
-          packetRef={packetRef}
-        />
-        {current.from && current.to && current.from !== current.to && (
-          <label className="packet-scrubber">
-            Положение пакета на текущем переходе
-            <input
-              ref={scrubRef}
-              type="range"
-              min="0"
-              max="100"
-              defaultValue="36"
-              aria-label="Положение пакета"
-              onChange={(event) => {
-                elapsed.current = Number(event.target.value) / 100;
-                setMode("paused");
-                paint();
-              }}
-            />
-            <span>От отправителя к получателю · можно перемещать вручную</span>
-          </label>
-        )}
         <div
           className="net-controls"
           role="group"
@@ -523,6 +508,31 @@ function Player({ model }) {
             </select>
           </label>
         </div>
+        <Diagram
+          nodes={model.nodes}
+          steps={steps}
+          step={current}
+          packetRef={packetRef}
+        />
+        {current.from && current.to && current.from !== current.to && (
+          <label className="packet-scrubber">
+            Положение пакета на текущем переходе
+            <input
+              ref={scrubRef}
+              type="range"
+              min="0"
+              max="100"
+              defaultValue="36"
+              aria-label="Положение пакета"
+              onChange={(event) => {
+                elapsed.current = Number(event.target.value) / 100;
+                setMode("paused");
+                paint();
+              }}
+            />
+            <span>От отправителя к получателю · можно перемещать вручную</span>
+          </label>
+        )}
         <div className="net-step" aria-live={playing ? "off" : "polite"}>
           <h4>{current.title}</h4>
           <p>{current.explain}</p>

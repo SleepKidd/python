@@ -1,3 +1,4 @@
+import InlinePython from "./InlinePython.jsx";
 import LessonVisual, { TaskJourney } from "./LessonVisual.jsx";
 import { bugs } from "../content/debug";
 import { Scenario } from "./Trace";
@@ -515,6 +516,7 @@ function Lesson({ l, data, practice, sub }) {
             </div>
             {deep && <p className="theory-text">{theory}</p>}
           </section>
+          {l.c === "p" && <InlinePython key={l.id} data={data} />}
           {l.c === "n" && <NetworkLessonDemo id={l.id} />}
           <h2 id="Пример">Разбор на примере</h2>
           <LessonDemo id={l.id} />
