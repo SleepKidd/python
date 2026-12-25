@@ -1,5 +1,5 @@
 """Touch playback must visibly update its state, including programs with no variables."""
-import functools,http.server,os,threading
+import functools,http.server,os,re,threading
 from playwright.sync_api import sync_playwright,expect
 class Handler(http.server.SimpleHTTPRequestHandler):
     def translate_path(self,path): return super().translate_path(path.removeprefix('/python'))
@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,reduced_motion='reduce')
     errors=[]
     page.on('pageerror',lambda error: errors.append(str(error)))
-    for lesson,expected in [('a0-2','2 + 3\n'),('a0-0','5\n'),('a3-2','16\n')]:
+    for lesson,expected in [('a0-2','2 + 3\n'),('a0-0','5\n'),('a3-2','16\n'),('b4-6','2\n')]:
         page.goto(base+'#/lesson/'+lesson)
         lab=page.get_by_role('region',name='Живой Python в уроке')
         lab.get_by_role('button',name='Запустить анимацию',exact=True).tap()
@@ -24,6 +24,15 @@ with sync_playwright() as pw:
         lab.get_by_role('button',name='Первый пример',exact=True).tap()
         scene=lab.locator('.runtime-scene')
         expect(scene).to_be_visible(timeout=65000)
+        # WebKit used to retarget a touch to the tape container when the
+        # horizontally scrolled buttons gained focus, leaving the old step.
+        lab.get_by_role('button',name='Сначала живой пример',exact=True).tap()
+        total=int(re.search(r'/ (\d+)',scene.locator('.runtime-caption').inner_text())[1])
+        index=0
+        while index<total-1:
+            index=min(index+5,total-1)
+            scene.locator('.runtime-tape button').last.tap()
+            expect(scene.locator('.runtime-caption')).to_contain_text(f'Событие {index+1} / {total}')
         for repeat in range(2):
             lab.get_by_role('button',name='Сначала живой пример',exact=True).tap()
             expect(scene.locator('.runtime-output pre')).to_have_text('Пока нет вывода')

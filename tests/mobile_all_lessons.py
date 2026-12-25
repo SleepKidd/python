@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright,expect
 class Handler(http.server.SimpleHTTPRequestHandler):
     def translate_path(self,path): return super().translate_path(path.removeprefix('/python'))
     def log_message(self,*_): pass
-server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory='dist'))
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=os.getenv('DIST_DIR','dist')))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 base=os.getenv('BASE_URL',f'http://127.0.0.1:{server.server_port}/python/')
 engine=os.getenv('BROWSER_ENGINE','chromium')

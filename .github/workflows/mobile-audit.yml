@@ -1,6 +1,11 @@
 name: Full mobile lesson audit
 on:
   workflow_dispatch:
+    inputs:
+      lesson_ids:
+        description: 'Optional comma-separated lesson IDs; empty audits all lessons'
+        required: false
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -32,6 +37,7 @@ jobs:
         env:
           BROWSER_ENGINE: ${{ matrix.browser }}
           AUDIT_REPORT: audit/results.json
+          AUDIT_IDS: ${{ inputs.lesson_ids }}
         run: |
           export CHROME="$(command -v google-chrome)"
           python tests/mobile_all_lessons.py

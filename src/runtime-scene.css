@@ -129,10 +129,9 @@
 }
 .runtime-tape {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  overflow-x: auto;
   padding: 8px 2px 14px;
-  scrollbar-width: thin;
 }
 .runtime-tape button {
   flex: 0 0 58px;
