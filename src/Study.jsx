@@ -487,7 +487,7 @@ function Lesson({ l, data, practice, sub }) {
                 <p>{extra.why}</p>
               </>
             )}
-            <LessonVisual title={title} course={l.c} />
+            <LessonVisual key={l.id} title={title} course={l.c} data={data} />
             <h3>Простыми словами</h3>
             <p>{plain}</p>
             {extra?.analogy && (

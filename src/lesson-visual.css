@@ -410,3 +410,201 @@
   animation: none;
   transition: none;
 }
+.authored-map {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-height: 390px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 18px 12px;
+  margin-block: 18px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 1px 1px, var(--edge) 1px, transparent 1.5px) 0
+      0/18px 18px,
+    var(--surface-deep);
+}
+.authored-node {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  justify-content: flex-start;
+  flex-shrink: 0;
+  min-height: 64px;
+  padding: 14px 16px;
+  margin-left: calc(var(--indent) * 16px);
+  border: 1px solid var(--edge-strong);
+  border-radius: 13px;
+  background: var(--panel-solid);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.25s,
+    background 0.2s;
+}
+.authored-node strong {
+  min-width: 0;
+  font-weight: 550;
+}
+.authored-node code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.authored-node .concept-index {
+  flex: 0 0 26px;
+  margin: 0;
+}
+.authored-node.decision {
+  border-left: 4px solid var(--lesson-tone);
+  border-radius: 5px 20px 20px 5px;
+}
+.authored-node.exchange {
+  border-radius: 22px 6px 22px 6px;
+}
+.authored-node.selected {
+  border-color: var(--lesson-tone);
+  background: color-mix(in srgb, var(--lesson-tone) 10%, var(--panel-solid));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lesson-tone) 8%, transparent);
+  animation: confirm-ring 0.45s ease-out;
+}
+.map-marker {
+  margin-left: auto;
+  color: var(--lesson-tone);
+  font-size: 9px;
+  flex-shrink: 0;
+}
+.map-connector {
+  display: block;
+  color: var(--lesson-tone);
+  opacity: 0.6;
+  padding: 2px 0;
+  text-align: center;
+  flex-shrink: 0;
+}
+.visual-player {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.visual-player button {
+  min-height: 42px;
+}
+.visual-player > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dim);
+  font-size: 11px;
+  margin-left: auto;
+}
+.visual-player select {
+  font-size: 12px;
+  padding: 8px;
+}
+.visual-examples {
+  margin-block: 8px;
+  flex-wrap: wrap;
+}
+.visual-goal {
+  max-width: 75ch;
+  font-size: 14px;
+  color: var(--dim);
+}
+.visual-takeaway {
+  margin-bottom: 0;
+  padding: 14px 16px;
+  background: var(--glass-fill);
+}
+.diagram-authored .concept-detail strong {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--lesson-tone);
+  font-size: 12px;
+}
+@media (max-width: 720px) {
+  .authored-node {
+    padding: 12px 10px;
+    gap: 8px;
+    margin-left: calc(var(--indent) * 6px);
+  }
+  .authored-node code {
+    font-size: 12px;
+  }
+  .authored-map {
+    max-height: 350px;
+    padding: 12px 8px;
+  }
+  .visual-player {
+    gap: 6px;
+  }
+  .visual-player .primary {
+    padding-inline: 12px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .visual-player > label {
+    width: 100%;
+    margin-top: 6px;
+    justify-content: flex-end;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .authored-node.selected {
+    animation: none;
+    transition: none;
+  }
+}
+.still .authored-node.selected {
+  animation: none;
+  transition: none;
+}
+.is-playing .authored-node.selected::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  bottom: 0;
+  left: 10px;
+  right: 10px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--lesson-tone),
+    transparent
+  );
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  animation: map-scan 1.8s linear infinite;
+}
+@keyframes map-scan {
+  from {
+    background-position: -100% 0;
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    background-position: 200% 0;
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-playing .authored-node.selected::after {
+    animation: none;
+    background-position: center;
+  }
+}
+.still .is-playing .authored-node.selected::after {
+  animation: none;
+  background-position: center;
+}
