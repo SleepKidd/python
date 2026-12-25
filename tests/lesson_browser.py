@@ -17,7 +17,8 @@ with sync_playwright() as pw:
     def visit(id):
         page.goto(base+'#/lesson/'+id)
         expect(page.get_by_role('heading',name='Что сегодня изучаем')).to_be_visible(timeout=12000)
-    def demo(): return page.locator('.lesson-demo').first
+    # Beginner mini-examples are distinct from the packet simulator, now shown earlier.
+    def demo(): return page.locator('.lesson-demo:not(.network-demo)').first
     visit('a0-0')
     icon=page.locator('link[rel="icon"]')
     expect(icon).to_have_attribute('type','image/svg+xml')
