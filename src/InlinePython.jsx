@@ -193,7 +193,7 @@ export default function InlinePython({ data }) {
             aria-label="Код живого эксперимента"
             rows={7}
             spellCheck={false}
-            value={source}
+            value={effective}
             onChange={(event) => {
               setCustomSource(event.target.value);
               setValues({});
