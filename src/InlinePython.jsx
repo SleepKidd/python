@@ -143,7 +143,8 @@ export default function InlinePython({ data }) {
               aria-pressed={alternate === value}
               className={alternate === value ? "chosen" : ""}
               onClick={() => {
-                session.stop();
+                // The input effect owns cancellation. Re-selecting the active
+                // example must not kill a run when its inputs did not change.
                 setAlternate(value);
                 setCustomSource(null);
                 setValues({});

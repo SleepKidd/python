@@ -18,6 +18,10 @@ with sync_playwright() as pw:
         page.goto(base+'#/lesson/'+lesson)
         lab=page.get_by_role('region',name='Живой Python в уроке')
         lab.get_by_role('button',name='Запустить анимацию',exact=True).tap()
+        # Re-selecting the active tab while the Worker is loading used to
+        # terminate it and leave the player permanently busy.
+        expect(lab.get_by_role('button',name='Запускаем…',exact=True)).to_be_visible()
+        lab.get_by_role('button',name='Первый пример',exact=True).tap()
         scene=lab.locator('.runtime-scene')
         expect(scene).to_be_visible(timeout=65000)
         for repeat in range(2):
