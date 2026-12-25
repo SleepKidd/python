@@ -56,6 +56,23 @@ export function exampleParameters(source) {
         value: loop[2],
         kind: "range",
       });
+    const call = line.match(
+      /^(\s*(?:print\()?([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\()(.+?)(\)\)?\s*)$/,
+    );
+    if (
+      call &&
+      !result.some((param) => param.line === index) &&
+      simpleLiteral("[" + call[3] + "]")
+    )
+      result.push({
+        id: "args-" + index,
+        line: index,
+        label: "Аргументы вызова " + call[2],
+        prefix: call[1],
+        suffix: call[4],
+        value: call[3],
+        kind: "args",
+      });
   });
   return result.slice(0, 12);
 }
@@ -64,11 +81,13 @@ export function applyParameters(source, parameters, values) {
   for (const param of parameters) {
     const value = (values[param.id] ?? param.value).trim();
     if (
-      param.kind === "print"
-        ? !(simpleLiteral(value) || /^[\d\s.+*/()%\-]+$/.test(value))
-        : param.kind === "range"
-          ? !/^-?\d+(?:\s*,\s*-?\d+){0,2}$/.test(value)
-          : !simpleLiteral(value)
+      param.kind === "args"
+        ? !simpleLiteral("[" + value + "]")
+        : param.kind === "print"
+          ? !(simpleLiteral(value) || /^[\d\s.+*/()%\-]+$/.test(value))
+          : param.kind === "range"
+            ? !/^-?\d+(?:\s*,\s*-?\d+){0,2}$/.test(value)
+            : !simpleLiteral(value)
     )
       throw new Error(
         "Проверь значение «" +

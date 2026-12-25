@@ -21,6 +21,11 @@ test("inline inputs preserve code structure and replace only supported literal s
     'for c in "XYZ":\n    print(c)',
   );
   assert.ok(simpleLiteral('[1, "two", False]'));
+  const recursion = "print(total(3))";
+  assert.equal(
+    applyParameters(recursion, exampleParameters(recursion), { "args-0": "5" }),
+    "print(total(5))",
+  );
   assert.ok(!simpleLiteral("1; print(9)"));
   assert.throws(() => applyParameters(source, params, { "line-0": "f()" }));
 });

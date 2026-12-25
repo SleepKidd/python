@@ -22,7 +22,7 @@ export default function InlinePython({ data }) {
   const [session] = useState(() =>
     createWorkerSession({
       openWorker: () =>
-        new Worker(import.meta.env.BASE_URL + "run.js?v=trace-frames-2"),
+        new Worker(import.meta.env.BASE_URL + "run.js?v=trace-objects-3"),
     }),
   );
   const [started, setStarted] = useState(false),
@@ -115,7 +115,11 @@ export default function InlinePython({ data }) {
     setIndex(value);
   };
   return (
-    <section id="python-inline" className="card inline-python" aria-label="Живой Python в уроке">
+    <section
+      id="python-inline"
+      className="card inline-python"
+      aria-label="Живой Python в уроке"
+    >
       <span className="lesson-kicker">Измени данные → запусти → наблюдай</span>
       <h3>Лаборатория этого урока</h3>
       <p>

@@ -1,0 +1,318 @@
+.structure-scenes {
+  display: grid;
+  gap: 18px;
+  margin-block: 20px;
+}
+.list-scene,
+.call-scene {
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid var(--edge-strong);
+  border-radius: 17px;
+  background: var(--glass-fill);
+  min-width: 0;
+}
+.structure-scenes h4 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--accent);
+  margin: 0 0 18px;
+  font-size: 15px;
+  flex-wrap: wrap;
+}
+.structure-scenes h4 svg {
+  width: 19px;
+}
+.structure-scenes h4 > span {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--dim);
+}
+.list-object + .list-object {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--edge);
+}
+.list-object-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+.list-object-heading strong {
+  color: var(--accent);
+  font-family: ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+.list-object-heading > span {
+  font-size: 11px;
+  color: var(--dim);
+}
+.array-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px 3px 14px;
+  scrollbar-width: thin;
+}
+.array-cell {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-width: 62px;
+  max-width: 180px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 12px;
+  background: var(--surface-deep);
+  text-align: center;
+  overflow: hidden;
+}
+.array-cell > small {
+  font:
+    10px ui-monospace,
+    monospace;
+  padding: 5px 8px;
+  color: var(--dim);
+  border-bottom: 1px solid var(--edge);
+  background: var(--tint);
+}
+.array-cell code {
+  padding: 14px 12px;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.array-changed {
+  border-color: var(--accent);
+  animation: cell-lift 0.45s ease both;
+}
+.array-caption,
+.list-before > small {
+  color: var(--dim);
+  font-size: 10px;
+}
+.list-before {
+  opacity: 0.65;
+  margin-bottom: 10px;
+}
+.list-before .array-cell code {
+  padding-block: 7px;
+  font-size: 12px;
+}
+.array-empty {
+  padding: 15px;
+  border: 1px dashed var(--edge-strong);
+  border-radius: 12px;
+  color: var(--dim);
+  font-size: 13px;
+}
+.structure-note {
+  font-size: 10px;
+  line-height: 1.7;
+  color: var(--dim);
+  margin-bottom: 0;
+}
+.stack-tower {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 390px;
+  overflow-y: auto;
+  padding: 5px;
+  scrollbar-width: thin;
+}
+.stack-frame {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--edge);
+  border-left: 3px solid var(--edge-strong);
+  border-radius: 13px;
+  background: var(--surface-deep);
+}
+.stack-current {
+  border-color: var(--accent);
+  background: var(--tint);
+}
+.stack-new {
+  animation: stack-arrive 0.4s ease both;
+}
+.stack-depth {
+  display: grid;
+  place-items: center;
+  flex: 0 0 26px;
+  height: 26px;
+  border-radius: 8px;
+  font:
+    11px ui-monospace,
+    monospace;
+  background: var(--tint);
+  color: var(--accent);
+}
+.stack-frame > div {
+  min-width: 0;
+  flex: 1;
+}
+.stack-frame strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.stack-frame strong small,
+.stack-frame > small {
+  font-size: 10px;
+  color: var(--dim);
+}
+.stack-arguments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 9px;
+}
+.stack-arguments code {
+  font-size: 11px;
+  color: var(--dim);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.argument-flight,
+.return-flight {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  border: 1px solid var(--edge-strong);
+  background: var(--tint);
+  padding: 14px;
+  border-radius: 13px;
+  margin-block: 14px;
+  animation: argument-arrive 0.4s ease both;
+}
+.argument-flight > svg,
+.return-flight > svg {
+  color: var(--accent);
+  width: 19px;
+  flex-shrink: 0;
+}
+.argument-flight > div {
+  min-width: 0;
+}
+.argument-flight strong {
+  font-size: 13px;
+}
+.argument-bindings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+.argument-bindings > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+}
+.argument-bindings svg {
+  width: 15px;
+  color: var(--accent);
+}
+.argument-bindings code {
+  overflow-wrap: anywhere;
+}
+.return-flight {
+  border-color: var(--green);
+}
+.return-flight > span {
+  font-size: 12px;
+  color: var(--dim);
+}
+.return-flight code {
+  color: var(--green);
+  overflow-wrap: anywhere;
+}
+.return-error {
+  border-color: var(--red);
+}
+.stack-closed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  border: 1px dashed var(--edge);
+  border-radius: 10px;
+  color: var(--dim);
+  font-size: 10px;
+  animation: return-settle 0.4s ease both;
+}
+@keyframes cell-lift {
+  from {
+    opacity: 0.5;
+    transform: translateY(-9px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes stack-arrive {
+  from {
+    opacity: 0.3;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes argument-arrive {
+  from {
+    opacity: 0.4;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes return-settle {
+  from {
+    opacity: 0.3;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 600px) {
+  .stack-frame {
+    padding: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .stack-frame > small {
+    margin-left: 34px;
+  }
+  .array-cell {
+    min-width: 54px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .array-changed,
+  .stack-new,
+  .argument-flight,
+  .return-flight,
+  .stack-closed {
+    animation: none;
+  }
+}
+.still .array-changed,
+.still .stack-new,
+.still .argument-flight,
+.still .return-flight,
+.still .stack-closed {
+  animation: none;
+}

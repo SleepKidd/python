@@ -1,3 +1,4 @@
+import StructureScene from "./StructureScene.jsx";
 import React from "react";
 import { ArrowRight, Database, Repeat2, Terminal } from "lucide-react";
 import "./runtime-scene.css";
@@ -39,7 +40,9 @@ export default function RuntimeScene({ steps, index, source, jump }) {
         <span>
           {frame[3] === "return"
             ? "Выход из блока"
-            : "Перед выполнением строки " + frame[0]}
+            : frame[3] === "call"
+              ? "Вход в функцию " + frame[4]?.scope
+              : "Перед выполнением строки " + frame[0]}
         </span>
         <code>{lines[frame[0] - 1]}</code>
       </div>
@@ -53,6 +56,7 @@ export default function RuntimeScene({ steps, index, source, jump }) {
           </small>
         </div>
       )}
+      <StructureScene steps={steps} index={index} />
       <div className="memory-grid">
         {values.map(([name, value]) => {
           const changed = old[name] !== value;

@@ -130,7 +130,8 @@ export default function Editor({
     view = useRef(null);
   const [session] = useState(() =>
     createWorkerSession({
-      openWorker: () => new Worker(import.meta.env.BASE_URL + "run.js?v=trace-frames-2"),
+      openWorker: () =>
+        new Worker(import.meta.env.BASE_URL + "run.js?v=trace-objects-3"),
     }),
   );
   const [editable] = useState(() => new Compartment());
@@ -556,7 +557,9 @@ export default function Editor({
           <pre>
             {current[3] === "return"
               ? "Выход из блока"
-              : "Перед строкой " + current[0] + " → " + sourceLine}
+              : current[3] === "call"
+                ? "Вход в функцию → " + sourceLine
+                : "Перед строкой " + current[0] + " → " + sourceLine}
             {"\n"}
             {Object.entries(current[1])
               .map(([k, v]) => k + " = " + v)

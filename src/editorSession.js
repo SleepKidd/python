@@ -3,6 +3,47 @@
 export const LOAD_TIMEOUT = 60_000;
 export const RUN_TIMEOUT = 8_000;
 
+const stringMap = (value) =>
+  value !== null &&
+  typeof value === "object" &&
+  !Array.isArray(value) &&
+  Object.keys(value).length <= 25 &&
+  Object.values(value).every((item) => typeof item === "string");
+function detailedMeta(meta) {
+  return (
+    (meta.lists === undefined ||
+      (meta.lists !== null &&
+        typeof meta.lists === "object" &&
+        !Array.isArray(meta.lists) &&
+        Object.keys(meta.lists).length <= 25 &&
+        Object.values(meta.lists).every(
+          (list) =>
+            list &&
+            Number.isInteger(list.length) &&
+            list.length >= 0 &&
+            Array.isArray(list.items) &&
+            list.items.length <= 16 &&
+            list.items.length <= list.length &&
+            list.items.every((item) => typeof item === "string") &&
+            (list.objectId === null || typeof list.objectId === "string"),
+        ))) &&
+    (meta.stack === undefined ||
+      (Array.isArray(meta.stack) &&
+        meta.stack.length <= 20 &&
+        meta.stack.every(
+          (frame) =>
+            frame &&
+            Number.isInteger(frame.frameId) &&
+            frame.frameId > 0 &&
+            typeof frame.name === "string" &&
+            Number.isInteger(frame.line) &&
+            stringMap(frame.args),
+        ))) &&
+    (meta.args === undefined || stringMap(meta.args)) &&
+    (meta.returnValue === undefined || typeof meta.returnValue === "string")
+  );
+}
+
 function validStep(step) {
   return (
     Array.isArray(step) &&
@@ -14,7 +55,8 @@ function validStep(step) {
         Number.isInteger(step[4].frameId) &&
         step[4].frameId > 0 &&
         typeof step[4].scope === "string" &&
-        step[4].scope.length <= 128)) &&
+        step[4].scope.length <= 128 &&
+        detailedMeta(step[4]))) &&
     Number.isInteger(step[0]) &&
     step[0] >= 0 &&
     step[1] !== null &&
@@ -22,7 +64,7 @@ function validStep(step) {
     !Array.isArray(step[1]) &&
     Object.values(step[1]).every((v) => typeof v === "string") &&
     typeof step[2] === "string" &&
-    ["line", "return"].includes(step[3])
+    ["call", "line", "return"].includes(step[3])
   );
 }
 

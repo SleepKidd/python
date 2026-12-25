@@ -42,6 +42,7 @@ jobs:
           python tests/editor_runtime.py
           python tests/process_browser.py
           python tests/inline_python_browser.py
+          python tests/structures_browser.py
           python tests/network_browser.py
           python tests/progress_browser.py
           python tests/glass_browser.py
