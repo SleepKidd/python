@@ -22,7 +22,7 @@ export default function InlinePython({ data }) {
   const [session] = useState(() =>
     createWorkerSession({
       openWorker: () =>
-        new Worker(import.meta.env.BASE_URL + "run.js?v=trace-objects-3"),
+        new Worker(import.meta.env.BASE_URL + "run.js?v=trace-objects-4"),
     }),
   );
   const [started, setStarted] = useState(false),

@@ -22,7 +22,12 @@ export default function RuntimeScene({ steps, index, source, jump }) {
         event[3] === "line" &&
         (!frame[4] || event[4]?.frameId === frame[4].frameId),
     ).length;
-  const outputChanged = previous && frame[2] !== previous[2];
+  const outputLength = frame[4]?.outputLength ?? frame[2].length;
+  const previousOutputLength =
+    previous?.[4]?.outputLength ?? previous?.[2].length;
+  const outputChanged =
+    previous &&
+    (frame[2] !== previous[2] || outputLength !== previousOutputLength);
   const changedNames = values
     .filter(([name, value]) => !sameFrame || previous[1][name] !== value)
     .map(([name]) => name);
@@ -35,6 +40,10 @@ export default function RuntimeScene({ steps, index, source, jump }) {
         <Terminal size={16} /> Вывод к этому шагу{" "}
         {outputChanged && <span className="output-change-label">обновлён</span>}
       </strong>
+      <small className="output-count" data-output-length={outputLength}>
+        Всего {outputLength} символов
+        {outputLength > frame[2].length ? "; показан последний фрагмент" : ""}
+      </small>
       <pre>{frame[2] || "Пока нет вывода"}</pre>
     </div>
   );

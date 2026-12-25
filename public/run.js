@@ -98,7 +98,7 @@ def run():
                     stack.append(dict(frameId=identity(cursor),name=cursor.f_code.co_name[:64],line=cursor.f_lineno,args=arguments(cursor)))
                 cursor=cursor.f_back
             stack.reverse()
-            meta=dict(frameId=identity(frame),scope=frame.f_code.co_name[:64],lists=lists,stack=stack,args=arguments(frame))
+            meta=dict(frameId=identity(frame),scope=frame.f_code.co_name[:64],outputLength=output.tell(),lists=lists,stack=stack,args=arguments(frame))
             if event=='return':
                 meta['returnValue']=shown(arg)
                 meta['exception']=bool(faults.get(frame))

@@ -131,7 +131,7 @@ export default function Editor({
   const [session] = useState(() =>
     createWorkerSession({
       openWorker: () =>
-        new Worker(import.meta.env.BASE_URL + "run.js?v=trace-objects-3"),
+        new Worker(import.meta.env.BASE_URL + "run.js?v=trace-objects-4"),
     }),
   );
   const [editable] = useState(() => new Compartment());

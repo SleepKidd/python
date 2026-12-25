@@ -215,3 +215,9 @@
   border-radius: 0 12px 12px 0;
   margin: 15px 0;
 }
+.output-count {
+  display: block;
+  margin-top: 9px;
+  color: var(--dim);
+  font-size: 10px;
+}

@@ -46,6 +46,18 @@ with sync_playwright() as pw:
         controls=lab.locator('.inline-controls')
         box=controls.bounding_box()
         assert box['y']>=70,(engine,box)
+    lab.get_by_text('Код запускаемого примера',exact=True).tap()
+    lab.get_by_label('Код живого эксперимента').fill('for i in range(3):\n    print("A" * 500)')
+    expect(scene).to_have_count(0)
+    expect(scene).to_be_visible(timeout=65000)
+    lengths=set()
+    while True:
+        lengths.add(scene.locator('[data-output-length]').get_attribute('data-output-length'))
+        step=lab.get_by_role('button',name='Следующий шаг живого примера',exact=True)
+        if step.is_disabled(): break
+        step.tap()
+    assert {'501','1002','1503'}.issubset(lengths),lengths
+    expect(scene.locator('.output-count')).to_contain_text('последний фрагмент')
     page.goto(base+'#/lesson/a2-1')
     diagram=page.get_by_role('region',name='Наглядная схема темы')
     diagram.get_by_role('button',name='Другой пример',exact=True).tap()
